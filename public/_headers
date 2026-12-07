@@ -1,0 +1,13 @@
+# Cloudflare Pages 응답 헤더(docs/guides/demo-app.md). 데모 앱은 바깥과 통신하지 않는다. STEP · IGES 를 읽는
+# occt-import-js 는 WebAssembly 라 script-src 에 'wasm-unsafe-eval' 이 있다. pdf.js 의 워커는 worker-src 가,
+# 놓은 파일의 그림 · 영상 · 글꼴은 img-src · media-src · font-src 의 blob: 이, three 의 텍스처 읽기는 connect-src 의
+# blob: 이 받는다. iframe 을 띄우지 않으므로 frame-src 는 default-src 를 따른다.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cross-Origin-Opener-Policy: same-origin
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

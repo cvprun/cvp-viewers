@@ -1,0 +1,34 @@
+{
+  "app": {
+    "title": "File viewer",
+    "repository": "GitHub repository",
+    "home": "CVP home page"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "topbar": {
+    "addFiles": "Add files",
+    "clearAll": "Clear all",
+    "language": "Language",
+    "theme": "Theme"
+  },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "empty": {
+    "hint": "Drop files, folders or a zip here to preview them. Files never leave your browser.",
+    "memory": "Dropped files live only in this tab's memory and are gone when you reload."
+  },
+  "drop": {
+    "overlay": "Drop to open the files"
+  },
+  "clear": {
+    "title": "Clear everything?",
+    "description": "Removes every dropped file from the list. Your original files stay as they are.",
+    "confirm": "Clear all"
+  }
+}
