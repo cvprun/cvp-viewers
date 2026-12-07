@@ -32,6 +32,10 @@ const VIEWER_LOADERS: Partial<Record<ViewerId, PaneLoader>> = {
   audio: () => import('@/components/panes/AudioPane'),
   text: () => import('@/components/panes/TextPane'),
   'json-tree': () => import('@/components/panes/JsonTreePane'),
+  parquet: () => import('@/components/panes/ParquetPane'),
+  pdf: () => import('@/components/panes/PdfPane'),
+  pointcloud: () => import('@/components/panes/PointCloudPane'),
+  model3d: () => import('@/components/panes/ModelPane'),
   csv: () => import('@/components/panes/CsvPane'),
   // SVG 소스 보기는 텍스트 뷰어를 그대로 쓴다 — 라벨만 다른 항목이다.
   'svg-source': () => import('@/components/panes/TextPane'),

@@ -11,6 +11,11 @@
       "threeD": "3D"
     }
   },
+  "common": {
+    "loadError": {
+      "title": "Could not load"
+    }
+  },
   "fileBrowser": {
     "emptyFile": "This file is empty",
     "entryCompression": "The browser cannot decompress this method",
@@ -32,6 +37,29 @@
     "mode": {
       "view": "View"
     },
+    "parquet": {
+      "bytes": "<{{count}} bytes>",
+      "codecs": "Compression",
+      "createdBy": "Written by",
+      "cvpSeries": "CVP time series · {{channels}} channels · {{interval}}",
+      "info": "File details",
+      "irregular": "irregular interval",
+      "metadataKeys": "Key-value metadata",
+      "pageFailed": "These rows could not be read.",
+      "readFailed": "Could not read the Parquet file: {{reason}}",
+      "retry": "Retry",
+      "summary": "{{rows}} rows · {{columns}} columns · {{groups}} row groups",
+      "roles": {
+        "target": "Target",
+        "covariate_past": "Covariate · past only",
+        "covariate_known": "Covariate · known ahead"
+      }
+    },
+    "pdf": {
+      "nextPage": "Next page",
+      "page": "Page number",
+      "prevPage": "Previous page"
+    },
     "readAll": "Read all",
     "readMore": "Read more",
     "rows": "{{count}} rows",
@@ -50,6 +78,7 @@
       "archive": "Archive",
       "font": "Font viewer",
       "hex": "Hex viewer",
+      "noFileSelected": "No file selected",
       "parquet": "Parquet table",
       "pdf": "PDF viewer",
       "svgSource": "SVG source"
@@ -67,6 +96,8 @@
     "kindPointcloud": "3D viewer",
     "kindText": "Text viewer",
     "kindVideo": "Video player",
+    "loadingModel": "Loading the 3D model…",
+    "loadingPointCloud": "Loading the point cloud…",
     "noPreview": "No preview available for this file",
     "noPreviewHint": "Download it and open it in an app that handles this format"
   },
@@ -80,6 +111,24 @@
     "rotateRight": "Rotate right",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out"
+  },
+  "modelViewer": {
+    "grid": "Grid",
+    "vertices": "{{count}} vertices",
+    "wireframe": "Wireframe"
+  },
+  "pointCloudViewer": {
+    "bgBlack": "Black",
+    "bgDarkGray": "Dark gray",
+    "bgDarkNavy": "Dark navy",
+    "bgWhite": "White",
+    "colorMap": "Color Map",
+    "fitToView": "Fit to view",
+    "height": "Height",
+    "intensity": "Intensity",
+    "original": "Original",
+    "pointSize": "Point Size",
+    "points": "{{count}} points"
   },
   "projFiles": {
     "fileInfo": {

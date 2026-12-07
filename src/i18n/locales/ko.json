@@ -11,6 +11,11 @@
       "threeD": "3D"
     }
   },
+  "common": {
+    "loadError": {
+      "title": "불러오지 못했습니다"
+    }
+  },
   "fileBrowser": {
     "emptyFile": "빈 파일입니다.",
     "entryCompression": "이 압축 방식은 브라우저에서 풀 수 없습니다.",
@@ -32,6 +37,29 @@
     "mode": {
       "view": "보기"
     },
+    "parquet": {
+      "bytes": "<{{count}}바이트>",
+      "codecs": "압축",
+      "createdBy": "작성 도구",
+      "cvpSeries": "CVP 시계열 · 채널 {{channels}}개 · {{interval}}",
+      "info": "파일 정보",
+      "irregular": "불규칙 간격",
+      "metadataKeys": "키-값 메타데이터",
+      "pageFailed": "이 행들을 읽지 못했습니다.",
+      "readFailed": "Parquet 파일을 읽지 못했습니다: {{reason}}",
+      "retry": "다시 시도",
+      "summary": "{{rows}}행 · {{columns}}열 · 행 그룹 {{groups}}개",
+      "roles": {
+        "target": "대상 값",
+        "covariate_past": "공변량 · 과거만 앎",
+        "covariate_known": "공변량 · 미래도 앎"
+      }
+    },
+    "pdf": {
+      "nextPage": "다음 쪽",
+      "page": "쪽 번호",
+      "prevPage": "이전 쪽"
+    },
     "readAll": "전부 읽기",
     "readMore": "더 읽기",
     "rows": "{{count}}행",
@@ -50,6 +78,7 @@
       "archive": "아카이브",
       "font": "폰트 뷰어",
       "hex": "헥스 뷰어",
+      "noFileSelected": "선택한 파일이 없습니다.",
       "parquet": "Parquet 표",
       "pdf": "PDF 뷰어",
       "svgSource": "SVG 소스"
@@ -67,6 +96,8 @@
     "kindPointcloud": "3D 뷰어",
     "kindText": "텍스트 뷰어",
     "kindVideo": "동영상 플레이어",
+    "loadingModel": "3D 모델을 불러오는 중…",
+    "loadingPointCloud": "포인트 클라우드를 불러오는 중…",
     "noPreview": "이 파일은 미리보기를 지원하지 않습니다.",
     "noPreviewHint": "내려받아 이 형식을 다루는 프로그램에서 열어 주세요."
   },
@@ -80,6 +111,24 @@
     "rotateRight": "오른쪽으로 회전",
     "zoomIn": "확대",
     "zoomOut": "축소"
+  },
+  "modelViewer": {
+    "grid": "그리드",
+    "vertices": "{{count}} 정점",
+    "wireframe": "와이어프레임"
+  },
+  "pointCloudViewer": {
+    "bgBlack": "검정",
+    "bgDarkGray": "짙은 회색",
+    "bgDarkNavy": "짙은 남색",
+    "bgWhite": "흰색",
+    "colorMap": "색상 맵",
+    "fitToView": "화면에 맞춤",
+    "height": "높이",
+    "intensity": "밝기",
+    "original": "원본",
+    "pointSize": "포인트 크기",
+    "points": "{{count}} 포인트"
   },
   "projFiles": {
     "fileInfo": {

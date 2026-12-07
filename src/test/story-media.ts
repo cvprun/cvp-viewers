@@ -102,3 +102,27 @@ export async function recordClip(
   cancelAnimationFrame(frame);
   return URL.createObjectURL(new Blob(chunks, {type: 'video/webm'}));
 }
+
+/** 바이트를 Blob 주소로. pdf.js 처럼 주소로 받는 pane 에 준다. */
+export function blobUrl(bytes: Uint8Array<ArrayBuffer>, type: string): string {
+  return URL.createObjectURL(new Blob([bytes], {type}));
+}
+
+/** 색을 칠한 토러스 매듭 하나를 GLB 로 내보낸다. three 를 늦게 읽으므로 스토리의 `loaders` 에서 부른다. */
+export async function makeGlb(): Promise<ArrayBuffer> {
+  const [THREE, {GLTFExporter}] = await Promise.all([
+    import('three'),
+    import('three/addons/exporters/GLTFExporter.js'),
+  ]);
+  const scene = new THREE.Scene();
+  const knot = new THREE.Mesh(
+    new THREE.TorusKnotGeometry(1, 0.32, 128, 16),
+    new THREE.MeshStandardMaterial({color: 0x2563eb, roughness: 0.4, metalness: 0.1})
+  );
+  scene.add(knot);
+  const result = await new GLTFExporter().parseAsync(scene, {binary: true});
+  if (!(result instanceof ArrayBuffer)) {
+    throw new Error('GLB 가 아닌 결과가 왔다');
+  }
+  return result;
+}
