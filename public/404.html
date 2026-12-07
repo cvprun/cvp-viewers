@@ -1,0 +1,35 @@
+<!doctype html>
+<!--
+  Cloudflare Pages 의 없는 주소 응답(docs/guides/demo-app.md "헤더"). 이 파일이 있으면 Pages 는 없는 주소에
+  404 와 이 쪽을 준다. 없으면 SPA 로 보고 200 과 index.html 을 주는데, 데모는 주소로 화면을 나누지 않으므로 그
+  대체가 쓸모없고 빠진 견본이나 지난 배포의 조각을 HTML 로 바꿔 숨긴다. CSP(public/_headers)에 맞춰 스크립트가 없다.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Not found · CVP Viewers</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: system-ui, sans-serif;
+      }
+      body {
+        display: grid;
+        min-height: 100vh;
+        margin: 0;
+        place-content: center;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>404</h1>
+      <p>This page does not exist. · 없는 쪽입니다.</p>
+      <p><a href="/">CVP Viewers</a></p>
+    </main>
+  </body>
+</html>

@@ -130,6 +130,16 @@ ESLint `no-restricted-imports` 가 편집 중에 알리고, `src/boundary.test.t
 `public/_headers` 가 Cloudflare Pages 의 응답 헤더(CSP 등)다. `./dev` 는 이 파일을 쓰지 않으므로 E2E 는
 `npm run preview`(`wrangler pages dev dist`)로 띄운 결과를 본다.
 
+`public/404.html` 이 있으면 Pages 는 없는 주소에 404 와 그 쪽을 준다. 없으면 SPA 로 보고 200 과 `index.html` 을
+주는데, 데모는 주소로 화면을 나누지 않으므로 그 대체가 쓸모없고 빠진 견본(`fetchSampleSet` 의 `response.ok` 를
+지난다)이나 지난 배포의 조각을 HTML 로 바꿔 숨긴다. `e2e-tests/smoke.spec.ts` 가 없는 견본 주소의 404 를 본다.
+
+Cloudflare Pages 는 저장소를 받아 빌드하므로 git 이 무시하는 파일은 로컬 `dist/` 에 있어도 배포에 없다.
+`.gitignore` 의 `*.log` · `*.tgz` 에 걸리는 견본이 있어 `!/public/samples/**` 로 풀었고,
+`demo/intake/samples.test.ts` 가 `public/` 아래에 무시되는 파일이 없는지 본다. Pages 의 제한(파일 2만 개, 한 파일
+25 MiB, `_headers` 규칙 100 개 · 한 줄 2,000 자) 안이다. 가장 큰 파일은 occt-import-js 의 wasm(약 7.3 MiB)이다.
+`public/samples/code/index.html` 은 Pages 가 `/samples/code/` 로 308 넘기지만 `fetch` 가 따라가므로 그대로 둔다.
+
 ## 덩어리
 
 첫 화면은 `index` · `react` · `select`(언어 · 테마 고르기의 Radix Select) · 뷰어 셸과 문구를 받는다. three ·

@@ -152,7 +152,9 @@ The demo app is a static site. On Cloudflare Pages, connect this repository with
 | Build output directory | `dist`          |
 | Node.js version        | `.node-version` |
 
-Response headers (Content Security Policy and others) come from `public/_headers`.
+Response headers (Content Security Policy and others) come from `public/_headers`. `public/404.html` turns off the
+single-page fallback, so a missing path answers 404 instead of the app. Pages builds from the repository, so every
+file under `public/` must be committed (a test fails on git-ignored ones).
 
 ## Publishing
 

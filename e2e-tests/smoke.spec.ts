@@ -17,3 +17,10 @@ test('serves the security headers', async ({request}) => {
   expect(csp).toContain("default-src 'self'");
   expect(response.headers()['x-content-type-options']).toBe('nosniff');
 });
+
+// public/404.html 이 Pages 의 SPA 대체(200 + index.html)를 끈다. 빠진 견본이 HTML 로 바뀌어 열리지 않고 오류가 된다.
+test('answers a missing path with 404, not the app', async ({request}) => {
+  const response = await request.get('/samples/missing.bin');
+  expect(response.status()).toBe(404);
+  expect(await response.text()).not.toContain('id="root"');
+});

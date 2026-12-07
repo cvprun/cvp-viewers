@@ -24,3 +24,7 @@ test-results/
 .env
 .env.*
 .DS_Store
+
+# 데모 견본은 확장자가 위 규칙(*.log · *.tgz)에 걸려도 커밋한다. Cloudflare Pages 는 저장소에서 빌드하므로
+# 커밋되지 않은 견본은 배포에 없다
+!/public/samples/**

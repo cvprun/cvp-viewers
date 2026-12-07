@@ -1,3 +1,4 @@
+import {execFileSync} from 'node:child_process';
 import {readFileSync, statSync} from 'node:fs';
 import {join} from 'node:path';
 
@@ -5,7 +6,8 @@ import {describe, expect, it} from 'vitest';
 
 import {DEMO_SAMPLES} from '~/intake/samples';
 
-const SAMPLES_DIR = join(__dirname, '..', '..', 'public', 'samples');
+const ROOT = join(__dirname, '..', '..');
+const SAMPLES_DIR = join(ROOT, 'public', 'samples');
 
 describe('demo samples', () => {
   it.each(DEMO_SAMPLES.map(set => [set.id, set] as const))(
@@ -29,6 +31,16 @@ describe('demo samples', () => {
       expect(licenses).toContain(`(\`${[...folders][0]}/\`)`);
     }
   );
+
+  // Cloudflare Pages 는 저장소에서 빌드하므로 git 이 무시하는 파일은 배포에 없다(그 견본만 404 가 된다).
+  it('keeps no git-ignored file under public/', () => {
+    const ignored = execFileSync(
+      'git',
+      ['ls-files', '--others', '--ignored', '--exclude-standard', '--', 'public'],
+      {cwd: ROOT, encoding: 'utf8'}
+    );
+    expect(ignored.split('\n').filter(Boolean)).toEqual([]);
+  });
 
   it('has unique ids', () => {
     const ids = DEMO_SAMPLES.map(set => set.id);

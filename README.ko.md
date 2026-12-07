@@ -88,7 +88,8 @@ host 의 CSP 에 `worker-src 'self'` · `'wasm-unsafe-eval'`, STEP · IGES 에�
 
 데모 앱은 정적 사이트다. Cloudflare Pages 에서 `React (Vite)` 프리셋으로 이 저장소를 잇는다. 빌드 명령은
 `npm run build`, 출력 폴더는 `dist`, Node.js 버전은 `.node-version` 이다. 응답 헤더(CSP 등)는 `public/_headers` 가
-정한다.
+정한다. `public/404.html` 이 SPA 대체를 꺼서 없는 주소는 앱 대신 404 를 받는다. Pages 는 저장소에서 빌드하므로
+`public/` 의 파일은 모두 커밋되어야 한다(git 이 무시하는 파일이 있으면 시험이 실패한다).
 
 ## 게시
 
