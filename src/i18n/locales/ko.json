@@ -1,0 +1,104 @@
+{
+  "accountFileAssociations": {
+    "groups": {
+      "archive": "아카이브",
+      "code": "코드",
+      "data": "데이터·텍스트",
+      "document": "문서",
+      "font": "폰트",
+      "image": "이미지",
+      "media": "동영상·오디오",
+      "threeD": "3D"
+    }
+  },
+  "fileBrowser": {
+    "emptyFile": "빈 파일입니다.",
+    "entryCompression": "이 압축 방식은 브라우저에서 풀 수 없습니다.",
+    "entryEncrypted": "암호가 걸린 항목이므로 열 수 없습니다.",
+    "font": {
+      "loadError": "이 폰트를 불러올 수 없습니다.",
+      "sample": "다람쥐 헌 쳇바퀴에 타고파 Sphinx of black quartz, judge my vow. 0123456789",
+      "size": "크기"
+    },
+    "keys": {
+      "first": "첫 파일",
+      "info": "파일 정보",
+      "last": "마지막 파일",
+      "next": "다음 파일",
+      "prev": "이전 파일",
+      "strip": "목록 보기"
+    },
+    "loadedOf": "{{loaded}} / {{total}} 읽음",
+    "mode": {
+      "view": "보기"
+    },
+    "readAll": "전부 읽기",
+    "readMore": "더 읽기",
+    "rows": "{{count}}행",
+    "section": {
+      "view": "보기"
+    },
+    "setDefault": ".{{pattern}} 의 기본 뷰어로 설정",
+    "showRendered": "미리보기",
+    "showSource": "원본",
+    "tooLarge": "이 파일은 이 뷰어가 한 번에 열 수 있는 크기({{limit}})를 넘습니다. 내려받아서 여세요.",
+    "transferBytes": "받은 양",
+    "transferCache": "캐시 적중",
+    "transferRequests": "요청 수",
+    "transferStats": "전송 통계 (개발용)",
+    "viewer": {
+      "archive": "아카이브",
+      "font": "폰트 뷰어",
+      "hex": "헥스 뷰어",
+      "parquet": "Parquet 표",
+      "pdf": "PDF 뷰어",
+      "svgSource": "SVG 소스"
+    },
+    "wrap": "줄바꿈"
+  },
+  "filePreview": {
+    "download": "다운로드",
+    "downloading": "파일 다운로드 중…",
+    "kindAudio": "오디오 플레이어",
+    "kindCsv": "테이블 뷰어",
+    "kindImage": "이미지 뷰어",
+    "kindJson": "JSON 뷰어",
+    "kindModel3d": "3D 모델 뷰어",
+    "kindPointcloud": "3D 뷰어",
+    "kindText": "텍스트 뷰어",
+    "kindVideo": "동영상 플레이어",
+    "noPreview": "이 파일은 미리보기를 지원하지 않습니다.",
+    "noPreviewHint": "내려받아 이 형식을 다루는 프로그램에서 열어 주세요."
+  },
+  "imageViewer": {
+    "actualSize": "원본 크기",
+    "enterFullscreen": "전체화면",
+    "exitFullscreen": "전체화면 종료",
+    "fitToScreen": "화면에 맞춤",
+    "reset": "초기화",
+    "rotateLeft": "왼쪽으로 회전",
+    "rotateRight": "오른쪽으로 회전",
+    "zoomIn": "확대",
+    "zoomOut": "축소"
+  },
+  "projFiles": {
+    "fileInfo": {
+      "action": "파일 정보"
+    }
+  },
+  "videoPlayer": {
+    "enterFullscreen": "전체화면",
+    "exitFullscreen": "전체화면 종료",
+    "mute": "음소거",
+    "normalSpeed": "표준",
+    "pause": "일시정지",
+    "pictureInPicture": "화면 속 화면",
+    "play": "재생",
+    "playbackSpeed": "재생 속도",
+    "replay": "다시 재생",
+    "seek": "탐색",
+    "settings": "설정",
+    "unmute": "음소거 해제",
+    "volume": "볼륨"
+  }
+}

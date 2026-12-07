@@ -4,11 +4,16 @@ import i18n from 'i18next';
 import {initReactI18next} from 'react-i18next';
 import {afterEach} from 'vitest';
 
+import {viewersI18n} from '@/i18n/resources';
+
 // 라이브러리 시험의 준비. 브라우저 대역은 뼈대(cvp-labeling-timeseries)의 것과 같다.
 
-// 문구 묶음은 Phase 3 에서 `viewersI18n` 을 등록한다.
+// host 처럼 뷰어의 문구 묶음을 등록한다. 키로 단언하는 시험은 `useViewersI18n` 을 대역으로 바꾼다.
 void i18n.use(initReactI18next).init({
-  resources: {},
+  resources: {
+    ko: {[viewersI18n.ns]: viewersI18n.resources.ko},
+    en: {[viewersI18n.ns]: viewersI18n.resources.en},
+  },
   lng: 'ko',
   fallbackLng: false,
   interpolation: {escapeValue: false},

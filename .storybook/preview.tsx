@@ -3,11 +3,16 @@ import {initReactI18next} from 'react-i18next';
 
 import type {Preview} from '@storybook/react-vite';
 
+import {viewersI18n} from '@cvprun/viewers';
+
 import '@cvprun/viewers/style.css';
 
-// 뷰어의 문구 묶음은 Phase 3 에서 등록한다(docs/guides/api.md "문구").
+// host 가 하듯 뷰어의 문구 묶음을 등록한다(docs/guides/api.md "문구").
 void i18n.use(initReactI18next).init({
-  resources: {},
+  resources: {
+    ko: {[viewersI18n.ns]: viewersI18n.resources.ko},
+    en: {[viewersI18n.ns]: viewersI18n.resources.en},
+  },
   lng: 'ko',
   fallbackLng: 'en',
   supportedLngs: ['ko', 'en'],

@@ -1,0 +1,104 @@
+{
+  "accountFileAssociations": {
+    "groups": {
+      "archive": "Archives",
+      "code": "Code",
+      "data": "Data and text",
+      "document": "Documents",
+      "font": "Fonts",
+      "image": "Images",
+      "media": "Video and audio",
+      "threeD": "3D"
+    }
+  },
+  "fileBrowser": {
+    "emptyFile": "This file is empty",
+    "entryCompression": "The browser cannot decompress this method",
+    "entryEncrypted": "This entry is encrypted and cannot be opened",
+    "font": {
+      "loadError": "This font could not be loaded",
+      "sample": "Sphinx of black quartz, judge my vow. 다람쥐 헌 쳇바퀴에 타고파 0123456789",
+      "size": "Size"
+    },
+    "keys": {
+      "first": "First file",
+      "info": "File info",
+      "last": "Last file",
+      "next": "Next file",
+      "prev": "Previous file",
+      "strip": "Show list"
+    },
+    "loadedOf": "{{loaded}} of {{total}} read",
+    "mode": {
+      "view": "View"
+    },
+    "readAll": "Read all",
+    "readMore": "Read more",
+    "rows": "{{count}} rows",
+    "section": {
+      "view": "View"
+    },
+    "setDefault": "Make default for .{{pattern}}",
+    "showRendered": "Rendered",
+    "showSource": "Source",
+    "tooLarge": "This file is larger than this viewer can open at once ({{limit}}). Download it instead.",
+    "transferBytes": "Bytes read",
+    "transferCache": "Cache hits",
+    "transferRequests": "Requests",
+    "transferStats": "Transfer stats (dev)",
+    "viewer": {
+      "archive": "Archive",
+      "font": "Font viewer",
+      "hex": "Hex viewer",
+      "parquet": "Parquet table",
+      "pdf": "PDF viewer",
+      "svgSource": "SVG source"
+    },
+    "wrap": "Wrap lines"
+  },
+  "filePreview": {
+    "download": "Download",
+    "downloading": "Downloading file...",
+    "kindAudio": "Audio player",
+    "kindCsv": "Table viewer",
+    "kindImage": "Image viewer",
+    "kindJson": "JSON viewer",
+    "kindModel3d": "3D model viewer",
+    "kindPointcloud": "3D viewer",
+    "kindText": "Text viewer",
+    "kindVideo": "Video player",
+    "noPreview": "No preview available for this file",
+    "noPreviewHint": "Download it and open it in an app that handles this format"
+  },
+  "imageViewer": {
+    "actualSize": "Actual size",
+    "enterFullscreen": "Fullscreen",
+    "exitFullscreen": "Exit fullscreen",
+    "fitToScreen": "Fit to screen",
+    "reset": "Reset",
+    "rotateLeft": "Rotate left",
+    "rotateRight": "Rotate right",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out"
+  },
+  "projFiles": {
+    "fileInfo": {
+      "action": "File info"
+    }
+  },
+  "videoPlayer": {
+    "enterFullscreen": "Fullscreen",
+    "exitFullscreen": "Exit fullscreen",
+    "mute": "Mute",
+    "normalSpeed": "Normal",
+    "pause": "Pause",
+    "pictureInPicture": "Picture-in-picture",
+    "play": "Play",
+    "playbackSpeed": "Playback speed",
+    "replay": "Replay",
+    "seek": "Seek",
+    "settings": "Settings",
+    "unmute": "Unmute",
+    "volume": "Volume"
+  }
+}
