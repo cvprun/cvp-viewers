@@ -1,4 +1,4 @@
-import {FilePlus, Trash2} from 'lucide-react';
+import {FilePlus, FolderPlus, Trash2} from 'lucide-react';
 import {useTranslation} from 'react-i18next';
 
 import CvpLogo from '~/chrome/CvpLogo';
@@ -17,11 +17,17 @@ export interface TopBarProps {
   /** 놓은 파일이 있는가(모두 지우기를 보인다). */
   hasFiles: boolean;
   onAddFiles: () => void;
+  onAddFolder: () => void;
   onClearAll: () => void;
 }
 
-/** 위 띠: CVP 로고(홈페이지) · 앱 이름 · 파일 추가 · 모두 지우기 · 언어 · 테마 · 저장소. */
-export default function TopBar({hasFiles, onAddFiles, onClearAll}: TopBarProps) {
+/** 위 띠: CVP 로고(홈페이지) · 앱 이름 · 파일 추가 · 폴더 추가 · 모두 지우기 · 언어 · 테마 · 저장소. */
+export default function TopBar({
+  hasFiles,
+  onAddFiles,
+  onAddFolder,
+  onClearAll,
+}: TopBarProps) {
   const {t} = useTranslation();
   return (
     <header className="flex flex-wrap items-center gap-2 border-b px-3 py-2">
@@ -38,6 +44,10 @@ export default function TopBar({hasFiles, onAddFiles, onClearAll}: TopBarProps) 
       <Button variant="outline" size="sm" onClick={onAddFiles}>
         <FilePlus />
         {t('topbar.addFiles')}
+      </Button>
+      <Button variant="outline" size="sm" onClick={onAddFolder}>
+        <FolderPlus />
+        {t('topbar.addFolder')}
       </Button>
       {hasFiles && (
         <Button variant="ghost" size="sm" onClick={onClearAll}>

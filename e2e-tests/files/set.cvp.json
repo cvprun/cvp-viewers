@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "classes": [{"name": "occupied", "color": "#F97316", "geometry_type": "time_range"}],
+  "samples": [{"name": "rows.parquet"}],
+  "annotations": [
+    {
+      "sample_name": "rows.parquet",
+      "class_name": "occupied",
+      "geometry_type": "time_range"
+    }
+  ]
+}

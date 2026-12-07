@@ -1,7 +1,8 @@
 /**
- * 견본 파일을 코드로 만든다: 작은 PDF(벡터 도형만) · 색 있는 점 PLY(ASCII) · 상자 하나의 STEP(AP214).
- * 스토리 · 브라우저 스모크의 준비물(`scripts/smoke-files/`) · 데모 견본이 같은 것을 쓴다. 바깥 자료를 들이지 않아
- * 라이선스가 따로 없다. 다른 모듈을 가져오지 않는다 — Node 가 타입만 지우고 바로 읽는다(`scripts/*.mjs`).
+ * 견본 파일을 코드로 만든다: 작은 PDF(벡터 도형만) · 색 있는 점 PLY(ASCII) · 상자 하나의 STEP(AP214) · 무압축
+ * ZIP · 그림을 박은 사각형 GLB. 스토리 · 브라우저 스모크 · 데모 견본(`scripts/samples.mjs`) · E2E 준비물
+ * (`e2e-tests/files/make.mjs`)이 같은 것을 쓴다. 바깥 자료를 들이지 않아 라이선스가 따로 없다. 다른 모듈을 가져오지
+ * 않는다 — Node 가 타입만 지우고 바로 읽는다(`scripts/*.mjs`).
  */
 
 const encoder = new TextEncoder();
@@ -247,4 +248,161 @@ export function makeBoxStep(size = 20): Uint8Array<ArrayBuffer> {
     '',
   ].join('\n');
   return bytesOf(text);
+}
+
+const CRC_TABLE = Array.from({length: 256}, (_, n) => {
+  let c = n;
+  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+  return c >>> 0;
+});
+
+function crc32(bytes: Uint8Array): number {
+  let crc = 0xffffffff;
+  for (const byte of bytes) crc = CRC_TABLE[(crc ^ byte) & 0xff] ^ (crc >>> 8);
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function u16(value: number): number[] {
+  return [value & 0xff, (value >> 8) & 0xff];
+}
+
+function u32(value: number): number[] {
+  return [
+    value & 0xff,
+    (value >> 8) & 0xff,
+    (value >> 16) & 0xff,
+    (value >>> 24) & 0xff,
+  ];
+}
+
+function concat(parts: readonly (Uint8Array | number[])[]): Uint8Array<ArrayBuffer> {
+  const total = parts.reduce((sum, part) => sum + part.length, 0);
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const part of parts) {
+    out.set(part, at);
+    at += part.length;
+  }
+  return out;
+}
+
+/**
+ * 무압축 ZIP(경로 → 내용). 폴더 항목은 쓰지 않는다(경로에서 폴더가 생긴다). CRC 를 적어 다른 도구로도 풀린다.
+ * 시각은 1980-01-01 로 고정해 같은 입력이면 같은 바이트다.
+ */
+export function makeZip(
+  files: Record<string, string | Uint8Array>
+): Uint8Array<ArrayBuffer> {
+  const local: (Uint8Array | number[])[] = [];
+  const central: (Uint8Array | number[])[] = [];
+  let offset = 0;
+  let count = 0;
+  for (const [path, content] of Object.entries(files)) {
+    const name = encoder.encode(path);
+    const data = typeof content === 'string' ? encoder.encode(content) : content;
+    // UTF-8 플래그 · 무압축 · 시각 · 날짜 · CRC · 크기 둘 · 이름 길이 · extra 길이.
+    const common = [
+      ...u16(0x0800),
+      ...u16(0),
+      ...u16(0),
+      ...u16(0x21),
+      ...u32(crc32(data)),
+      ...u32(data.length),
+      ...u32(data.length),
+      ...u16(name.length),
+      ...u16(0),
+    ];
+    const header = [...u32(0x04034b50), ...u16(20), ...common];
+    local.push(header, name, data);
+    central.push(
+      [...u32(0x02014b50), ...u16(20), ...u16(20), ...common],
+      [...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(offset)],
+      name
+    );
+    offset += header.length + name.length + data.length;
+    count++;
+  }
+  const centralBytes = concat(central);
+  const end = [
+    ...u32(0x06054b50),
+    ...u16(0),
+    ...u16(0),
+    ...u16(count),
+    ...u16(count),
+    ...u32(centralBytes.length),
+    ...u32(offset),
+    ...u16(0),
+  ];
+  return concat([...local, centralBytes, end]);
+}
+
+/**
+ * 그림(PNG)을 박은 사각형 하나의 GLB(glTF 2.0 바이너리). three 의 GLTFLoader 는 박힌 그림을 `blob:` 주소로 읽으므로
+ * host 의 CSP `img-src blob:` 을 확인하는 데 쓴다.
+ */
+export function makeTexturedGlb(png: Uint8Array): Uint8Array<ArrayBuffer> {
+  const position = new Uint8Array(
+    new Float32Array([0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0]).buffer
+  );
+  const uv = new Uint8Array(new Float32Array([0, 1, 1, 1, 1, 0, 0, 0]).buffer);
+  const indices = new Uint8Array(new Uint16Array([0, 1, 2, 0, 2, 3]).buffer);
+  const pad4 = (bytes: Uint8Array) =>
+    concat([bytes, new Uint8Array((4 - (bytes.length % 4)) % 4)]);
+  const views = [position, uv, pad4(indices), pad4(png)];
+  const offsets: number[] = [];
+  let at = 0;
+  for (const view of views) {
+    offsets.push(at);
+    at += view.length;
+  }
+  const bin = concat(views);
+  const json = {
+    asset: {version: '2.0', generator: 'cvp-viewers sample-files'},
+    scene: 0,
+    scenes: [{nodes: [0]}],
+    nodes: [{mesh: 0}],
+    meshes: [
+      {
+        primitives: [
+          {attributes: {POSITION: 0, TEXCOORD_0: 1}, indices: 2, material: 0},
+        ],
+      },
+    ],
+    materials: [
+      {pbrMetallicRoughness: {baseColorTexture: {index: 0}}, doubleSided: true},
+    ],
+    textures: [{source: 0}],
+    images: [{bufferView: 3, mimeType: 'image/png'}],
+    buffers: [{byteLength: bin.length}],
+    bufferViews: [
+      {buffer: 0, byteOffset: offsets[0], byteLength: position.length},
+      {buffer: 0, byteOffset: offsets[1], byteLength: uv.length},
+      {buffer: 0, byteOffset: offsets[2], byteLength: 12},
+      {buffer: 0, byteOffset: offsets[3], byteLength: png.length},
+    ],
+    accessors: [
+      {
+        bufferView: 0,
+        componentType: 5126,
+        count: 4,
+        type: 'VEC3',
+        min: [0, 0, 0],
+        max: [1, 1, 0],
+      },
+      {bufferView: 1, componentType: 5126, count: 4, type: 'VEC2'},
+      {bufferView: 2, componentType: 5123, count: 6, type: 'SCALAR'},
+    ],
+  };
+  const jsonText = JSON.stringify(json);
+  const jsonBytes = encoder.encode(
+    jsonText + ' '.repeat((4 - (jsonText.length % 4)) % 4)
+  );
+  const total = 12 + 8 + jsonBytes.length + 8 + bin.length;
+  return concat([
+    [...u32(0x46546c67), ...u32(2), ...u32(total)],
+    [...u32(jsonBytes.length), ...u32(0x4e4f534a)],
+    jsonBytes,
+    [...u32(bin.length), ...u32(0x004e4942)],
+    bin,
+  ]);
 }

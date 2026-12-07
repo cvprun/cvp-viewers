@@ -1,0 +1,5 @@
+README without an extension
+
+The viewer reads the first bytes of a file to tell what it is. This file has no
+extension, so its name says nothing: sniffing finds plain text and the text
+viewer opens it. The viewer menu also offers the hex viewer.

@@ -25,10 +25,22 @@ cvp-viewers: 읽기 전용 파일 뷰어 npm 라이브러리(`@cvprun/viewers`, 
 - ESLint 와 `src/boundary.test.ts` 가 지킨다. 자세한 것은 [데모 앱 안내서](docs/guides/demo-app.md)
 - 데모 앱의 데이터는 메모리에만 있다. 서버 호출을 더하지 않는다
 
+## 안내서
+
+| 할 일                                      | 볼 것                                   |
+| ------------------------------------------ | --------------------------------------- |
+| 공개 API(셸 prop · 확장 뷰어 · 문구 · CSS) | [API](docs/guides/api.md)               |
+| 파일 소스 · 아카이브                       | [파일 소스](docs/guides/file-source.md) |
+| 데모 앱 · 견본 · E2E · 덩어리              | [데모 앱](docs/guides/demo-app.md)      |
+| 빌드 · 패키지 점검 · 워커 · wasm · CSP     | [게시](docs/guides/publishing.md)       |
+| files.cvp.run 과의 차이                    | [이식 기준](docs/guides/origin.md)      |
+
 ## 시험
 
 - 라이브러리 시험은 `src/**/*.test.{ts,tsx}`, 데모 시험은 `demo/**/*.test.{ts,tsx}` 다(vitest 프로젝트 `lib` · `demo`)
 - E2E(`e2e-tests/`)는 `dist/` 를 `wrangler pages dev` 로 띄워 돈다. 모든 시험이 콘솔 오류 · 경고 · CSP 위반 0 을 본다
+- 준비물 · 견본은 코드로 만든다(`src/test/sample-files.ts` · `e2e-tests/files/make.mjs` · `scripts/samples.mjs`,
+  ffmpeg 필요). 결과를 커밋한다. 공개 자료는 라이선스 원문을 읽은 뒤에만 넣고 `public/samples/LICENSES.md` 에 적는다
 
 ## 글
 

@@ -45,7 +45,7 @@ export default defineConfig([
     files: [
       '*.{ts,js,mjs}',
       'scripts/**/*.mjs',
-      'e2e-tests/**/*.ts',
+      'e2e-tests/**/*.{ts,mjs}',
       '.storybook/main.ts',
     ],
     languageOptions: {globals: globals.node},

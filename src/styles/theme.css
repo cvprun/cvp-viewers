@@ -1,5 +1,5 @@
 /*
- * 편집기의 화면 토큰(CSS 변수 · 다크 변형 · Tailwind 테마 · 유틸리티). Tailwind v4 의 원본 CSS 다.
+ * 뷰어의 화면 토큰(CSS 변수 · 다크 변형 · Tailwind 테마 · 유틸리티). Tailwind v4 의 원본 CSS 다.
  * Tailwind 를 쓰는 소비자는 자기 CSS 에서 `@import 'tailwindcss'` 다음에 이 파일을 가져오고 `@source` 로
  * 패키지를 더한다. Tailwind 를 쓰지 않는 소비자는 컴파일된 `style.css` 를 쓴다(README).
  * 값은 labeling.cvp.run 의 src/react-app/index.css 와 같다.

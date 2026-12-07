@@ -41,6 +41,51 @@ pane 모듈을 기억하므로 렌더마다 새 함수를 만들면 다시 받�
 `viewersI18n` 을 같은 i18next 에 등록한다(`i18n/index.ts`). 빠뜨리면 뷰어가 문구 키를 그대로 보인다.
 `i18n/locales.test.ts` 가 두 언어의 키가 같고 코드가 쓰는 키가 모두 있는지 본다.
 
+## 견본
+
+빈 화면의 "견본으로 해 보기" 가 `public/samples/` 의 묶음을 받아 놓은 파일과 같은 길로 넣는다. 묶음의 첫 마디가
+폴더가 된다(`formats/`). 목록은 `demo/intake/samples.ts`, 출처 · 라이선스는 `public/samples/LICENSES.md` 다.
+`demo/intake/samples.test.ts` 가 파일이 있고 크기 합이 맞고 `LICENSES.md` 가 그 폴더를 적는지 본다.
+
+| 묶음                        | 내용                                                                                                               | 만든 곳                            |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------- |
+| Format tour(`formats/`)     | 형식마다 하나: 글 · 확장자 없는 글 · JSON · CSV · 코드 · 그림 다섯 · VP9 영상 · Opus 소리 · PDF · PLY · 이진 · zip | `scripts/samples.mjs formats`(CC0) |
+| UCI Occupancy(`occupancy/`) | Parquet 하나와 라벨(`.cvp.json`, 확장 뷰어로 열린다)                                                               | cvp-labeling-timeseries 의 견본    |
+| glTF Avocado(`avocado/`)    | 그림을 입힌 GLB                                                                                                    | `scripts/samples.mjs avocado`      |
+| Righteous(`righteous/`)     | TTF 글꼴과 `OFL.txt`                                                                                               | `scripts/samples.mjs righteous`    |
+
+`scripts/samples.mjs` 는 ffmpeg 가 있어야 하고 공개 자료는 커밋으로 고정한 주소에서 받는다. 결과를 커밋한다(빌드 ·
+CI 는 부르지 않는다).
+
+## E2E
+
+`e2e-tests/viewers.spec.ts` 가 `npm run preview`(`wrangler pages dev dist`, `public/_headers` 의 CSP)로 띄운 데모에서
+아래를 본다. 모든 시험이 끝에 콘솔 오류 · 경고 · 페이지 오류 · CSP 위반 0 을 본다(`e2e-tests/fixtures.ts`, 헤드리스
+GL 의 "GPU stall" 알림만 거른다). 준비물은 `e2e-tests/files/make.mjs` 가 만든 것을 커밋해 두고, 글꼴은 견본의
+Righteous 를 쓴다.
+
+| #   | 시나리오                                                                     |
+| --- | ---------------------------------------------------------------------------- |
+| 1   | 빈 화면의 안내와 견본 카드                                                   |
+| 2   | 파일 여럿 놓기 → 목록 → 그림을 열고 화살표로 다음 파일                       |
+| 3   | 코드 강조(언어 표시) · JSON 트리(펼치기) · CSV 표                            |
+| 4   | Parquet: 첫 쪽과 열 이름, 아래로 넘기면 다음 쪽                              |
+| 5   | PDF: 워커로 그린 첫 쪽 캔버스                                                |
+| 6   | PLY 점 수 · 그림을 박은 GLB 의 정점 수 · STEP(wasm)의 정점 수                |
+| 7   | 글꼴: 미리보기 글이 그 글꼴로 그려진다(`document.fonts.check`)               |
+| 8   | VP9 영상 · Opus 소리의 메타데이터                                            |
+| 9   | 모르는 이진 → 헥스. 확장자 없는 글(스니핑으로 텍스트)을 메뉴에서 헥스로      |
+| 10  | `.json` 을 텍스트로 바꿔 기본 뷰어로 정한 뒤 다른 `.json` 이 텍스트로 열린다 |
+| 11  | 폴더 고르기(`webkitdirectory`) → 계층을 따라 들어가고 나온다                 |
+| 12  | zip 안의 폴더로 들어가 파일을 열고 내려받은 내용이 원본과 같다               |
+| 13  | `.cvp.json` 이 데모가 더한 뷰어로 열린다                                     |
+| 14  | 견본 묶음을 고르면 그 폴더가 생기고, 안의 zip 으로 들어간다                  |
+
+창에 끌어다 놓기는 페이지 안에서 만든 `DataTransfer` 로 보낸다(`e2e-tests/files.ts` 의 `dropFiles`). 이 방법으로는
+폴더 항목을 만들 수 없어 폴더는 "폴더 추가" 의 입력에 `setInputFiles` 로 넣는다. 놓은 폴더를 읽는 길
+(`webkitGetAsEntry`)은 단위 시험(`demo/chrome/files.test.ts`)이 본다. WebGL 은 헤드리스 Chromium 의 소프트웨어
+렌더러(SwiftShader)로 따로 인자 없이 그려진다.
+
 ## 경계
 
 | 자리         | 가져올 수 있는 것                                                      |

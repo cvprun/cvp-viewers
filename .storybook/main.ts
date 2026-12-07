@@ -6,6 +6,8 @@ const config: StorybookConfig = {
   addons: ['@storybook/addon-docs', '@storybook/addon-a11y'],
   framework: {name: '@storybook/react-vite', options: {}},
   core: {disableTelemetry: true},
+  // 데모 견본(`public/samples/`)을 스토리가 받는다(글꼴 스토리의 OFL 글꼴).
+  staticDirs: ['../public'],
   // 가장 큰 덩어리는 Storybook 자체의 미리보기 런타임이다. 라이브러리 번들과 무관하므로 경고 기준을 올린다.
   viteFinal: config => ({
     ...config,

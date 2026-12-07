@@ -10,6 +10,7 @@ import {droppedFromFiles, type DroppedFile} from '~/chrome/files';
 import {useIsDark} from '~/chrome/theme';
 import TopBar from '~/chrome/TopBar';
 import {useFileDrop} from '~/chrome/useFileDrop';
+import {fetchSampleSet, type DemoSampleSet} from '~/intake/demo-samples';
 import {ingest} from '~/intake/ingest';
 import Browser from '~/screens/Browser';
 import {
@@ -33,7 +34,9 @@ export default function App({store = demoStore}: AppProps) {
   const hasFiles = Object.keys(state.files).length > 0;
   const [clearOpen, setClearOpen] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const folderInput = useRef<HTMLInputElement>(null);
   const addFiles = () => fileInput.current?.click();
+  const addFolder = () => folderInput.current?.click();
 
   const onFiles = useCallback(
     (dropped: DroppedFile[]) => {
@@ -53,28 +56,48 @@ export default function App({store = demoStore}: AppProps) {
   );
   const {dragging} = useFileDrop(onFiles);
 
+  const pickSample = (set: DemoSampleSet) =>
+    fetchSampleSet(set)
+      .then(onFiles)
+      .catch(() => {
+        toast.error(t('demoSamples.failed', {name: set.name}));
+      });
+
   return (
     <div className="flex h-full flex-col bg-background text-foreground">
       <TopBar
         hasFiles={hasFiles}
         onAddFiles={addFiles}
+        onAddFolder={addFolder}
         onClearAll={() => setClearOpen(true)}
       />
       <main className="flex min-h-0 flex-1 flex-col">
-        {hasFiles ? <Browser store={store} /> : <EmptyState onAddFiles={addFiles} />}
+        {hasFiles ? (
+          <Browser store={store} />
+        ) : (
+          <EmptyState onAddFiles={addFiles} onPickSample={pickSample} />
+        )}
       </main>
-      <input
-        ref={fileInput}
-        type="file"
-        multiple
-        hidden
-        data-testid="file-input"
-        onChange={e => {
-          const files = [...(e.target.files ?? [])];
-          e.target.value = '';
-          if (files.length > 0) onFiles(droppedFromFiles(files));
-        }}
-      />
+      {[
+        {ref: fileInput, testId: 'file-input', folder: false},
+        {ref: folderInput, testId: 'folder-input', folder: true},
+      ].map(({ref, testId, folder}) => (
+        <input
+          key={testId}
+          ref={ref}
+          type="file"
+          multiple
+          hidden
+          data-testid={testId}
+          // 폴더를 고르면 안의 파일이 `webkitRelativePath`(고른 폴더부터의 경로)와 함께 온다.
+          {...(folder ? {webkitdirectory: ''} : {})}
+          onChange={e => {
+            const files = [...(e.target.files ?? [])];
+            e.target.value = '';
+            if (files.length > 0) onFiles(droppedFromFiles(files));
+          }}
+        />
+      ))}
       {dragging && <DropOverlay />}
       <ClearDialog
         open={clearOpen}

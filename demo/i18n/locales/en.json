@@ -10,6 +10,7 @@
   },
   "topbar": {
     "addFiles": "Add files",
+    "addFolder": "Add folder",
     "clearAll": "Clear all",
     "language": "Language",
     "theme": "Theme"
@@ -65,5 +66,19 @@
     "class": "Class",
     "geometry": "Geometry",
     "notManifest": "Not a CVP manifest (no annotations array)."
+  },
+  "demoSamples": {
+    "title": "Try a sample",
+    "size_one": "{{count}} file · {{size}}",
+    "size_other": "{{count}} files · {{size}}",
+    "loading": "Loading…",
+    "source": "Source · {{license}}",
+    "failed": "Could not open the {{name}} sample.",
+    "sets": {
+      "formats": "One generated file per format: images, video, audio, PDF, tables, code, a point cloud and a zip.",
+      "occupancy": "A Parquet table of office temperature, humidity, light and CO₂ every minute, with occupied ranges as a CVP manifest.",
+      "avocado": "A glTF model of a halved avocado with color, roughness and normal textures.",
+      "righteous": "A rounded display typeface, with the original font license alongside."
+    }
   }
 }

@@ -48,7 +48,7 @@ const entry = createArchiveEntrySource({parent: zip, index, entry: files[0]});
 
 목차는 중앙 디렉터리(zip) · 머리(tar)만 범위 읽기로 받는다. 한 번 읽은 목차는 소스의 `id` 로 캐시한다
 (`clearArchiveCache` 로 비운다). 읽지 못하는 아카이브는 `ArchiveFormatError`, 너무 큰 gzip 은 `ArchiveTooLargeError`
-를 던진다. 파일 이름 인코딩(UTF-8 · CP949)은 zip 의 플래그와 내용으로 고르고 `openArchive(source, {encoding})` 로
+를 던진다. 파일 이름 인코딩(UTF-8 · EUC-KR · Windows-1252)은 zip 의 UTF-8 플래그와 내용으로 고르고 `openArchive(source, {encoding})` 로
 강제할 수 있다.
 
 ## host 의 소스

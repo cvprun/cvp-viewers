@@ -1,6 +1,6 @@
 import {render, screen, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {describe, expect, it} from 'vitest';
+import {afterEach, describe, expect, it, vi} from 'vitest';
 
 import App from '~/App';
 import {addFiles, createStore, EMPTY_STATE} from '~/store/tree';
@@ -27,7 +27,35 @@ const names = () =>
     .getAllByRole('button')
     .map(button => button.textContent);
 
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
 describe('Browser', () => {
+  it('loads a sample set into its folder', async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn((url: string) =>
+      Promise.resolve(new Response(new Blob([`bytes of ${url}`])))
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    render(<App store={createStore(EMPTY_STATE)} />);
+    await user.click(screen.getByRole('button', {name: /Righteous/}));
+    expect(await screen.findByRole('button', {name: 'righteous'})).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith('/samples/righteous/OFL.txt');
+    await user.click(screen.getByRole('button', {name: 'righteous'}));
+    expect(names()).toEqual(['OFL.txt', 'Righteous-Regular.ttf']);
+  });
+
+  it('tells when a sample cannot be loaded', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal('fetch', () => Promise.resolve(new Response('', {status: 404})));
+    render(<App store={createStore(EMPTY_STATE)} />);
+    await user.click(screen.getByRole('button', {name: /glTF Avocado/}));
+    expect(
+      await screen.findByText('glTF Avocado 견본을 열지 못했습니다.')
+    ).toBeInTheDocument();
+  });
+
   it('adds picked files and lists them, folders first', async () => {
     const user = userEvent.setup();
     const store = createStore(EMPTY_STATE);

@@ -19,11 +19,30 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** \ud3f0\ud2b8\ub294 \ud1b5\uc9f8\ub85c \uc788\uc5b4\uc57c \ub4f1\ub85d\ub41c\ub2e4 — \uc2a4\ud1a0\ub9ac\uc5d0\uc11c\ub294 \ube48 \ubc84\ud37c\ub77c \uc628\uc804\ud55c \ubbf8\ub9ac\ubcf4\uae30\uac00 \uc544\ub2c8\ub2e4. */
-export const Sample: Story = {
+/**
+ * 데모 견본의 Righteous(SIL OFL 1.1, `public/samples/righteous/`). 글꼴은 통째로 있어야 등록되므로 스토리를 열 때
+ * 파일을 받는다.
+ */
+export const Righteous: Story = {
   args: {
-    source: makeFakeSource({name: 'Inter.woff2', declaredMime: 'font/woff2'}),
-    ctx: fileTypeContext('Inter.woff2', 'font/woff2'),
+    source: makeFakeSource({name: 'Righteous-Regular.ttf', declaredMime: 'font/ttf'}),
+    ctx: fileTypeContext('Righteous-Regular.ttf', 'font/ttf'),
+  },
+  loaders: [
+    async () => ({
+      data: await (
+        await fetch('/samples/righteous/Righteous-Regular.ttf')
+      ).arrayBuffer(),
+    }),
+  ],
+  render: (args, {loaded}) => <FontPane {...args} data={loaded.data as ArrayBuffer} />,
+};
+
+/** 글꼴로 읽을 수 없는 바이트: 불러오지 못했다는 상태를 보인다. */
+export const Unreadable: Story = {
+  args: {
+    source: makeFakeSource({name: 'broken.woff2', declaredMime: 'font/woff2'}),
+    ctx: fileTypeContext('broken.woff2', 'font/woff2'),
     data: new ArrayBuffer(64),
   },
 };

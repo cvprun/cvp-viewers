@@ -1,0 +1,68 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << >> >>
+endobj
+4 0 obj
+<< /Length 300 >>
+stream
+0.15 0.39 0.92 rg
+0 742 612 50 re f
+0.2 0.2 0.2 rg
+72 560 24 120 re f
+0.5 w 0.6 0.6 0.6 RG
+72 480 m 540 480 l S
+72 444 m 540 444 l S
+72 408 m 540 408 l S
+72 372 m 540 372 l S
+72 336 m 540 336 l S
+72 300 m 540 300 l S
+72 264 m 540 264 l S
+72 228 m 540 228 l S
+72 192 m 540 192 l S
+72 156 m 540 156 l S
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 6 0 R /Resources << >> >>
+endobj
+6 0 obj
+<< /Length 320 >>
+stream
+0.09 0.64 0.29 rg
+0 742 612 50 re f
+0.2 0.2 0.2 rg
+72 560 24 120 re f
+112 560 24 120 re f
+0.5 w 0.6 0.6 0.6 RG
+72 480 m 540 480 l S
+72 444 m 540 444 l S
+72 408 m 540 408 l S
+72 372 m 540 372 l S
+72 336 m 540 336 l S
+72 300 m 540 300 l S
+72 264 m 540 264 l S
+72 228 m 540 228 l S
+72 192 m 540 192 l S
+72 156 m 540 156 l S
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000225 00000 n 
+0000000576 00000 n 
+0000000680 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+1051
+%%EOF

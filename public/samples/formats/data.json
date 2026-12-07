@@ -1,0 +1,88 @@
+{
+  "name": "cvp-viewers sample",
+  "version": 1,
+  "license": "CC0-1.0",
+  "formats": {
+    "image": [
+      "png",
+      "jpg",
+      "webp",
+      "gif",
+      "svg"
+    ],
+    "media": [
+      "webm",
+      "ogg"
+    ],
+    "document": [
+      "pdf",
+      "json",
+      "csv",
+      "py",
+      "txt"
+    ],
+    "model": [
+      "ply"
+    ]
+  },
+  "stations": [
+    {
+      "id": 1,
+      "location": {
+        "lat": 37.5,
+        "lon": 127
+      },
+      "active": true,
+      "tags": [
+        "coastal"
+      ]
+    },
+    {
+      "id": 2,
+      "location": {
+        "lat": 37.6,
+        "lon": 127.05
+      },
+      "active": false,
+      "tags": []
+    },
+    {
+      "id": 3,
+      "location": {
+        "lat": 37.7,
+        "lon": 127.1
+      },
+      "active": true,
+      "tags": []
+    },
+    {
+      "id": 4,
+      "location": {
+        "lat": 37.8,
+        "lon": 127.15
+      },
+      "active": false,
+      "tags": [
+        "coastal"
+      ]
+    },
+    {
+      "id": 5,
+      "location": {
+        "lat": 37.9,
+        "lon": 127.2
+      },
+      "active": true,
+      "tags": []
+    },
+    {
+      "id": 6,
+      "location": {
+        "lat": 38,
+        "lon": 127.25
+      },
+      "active": false,
+      "tags": []
+    }
+  ]
+}
