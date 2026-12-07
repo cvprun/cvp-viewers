@@ -40,7 +40,8 @@ cvp-viewers: 읽기 전용 파일 뷰어 npm 라이브러리(`@cvprun/viewers`, 
 - 라이브러리 시험은 `src/**/*.test.{ts,tsx}`, 데모 시험은 `demo/**/*.test.{ts,tsx}` 다(vitest 프로젝트 `lib` · `demo`)
 - E2E(`e2e-tests/`)는 `dist/` 를 `wrangler pages dev` 로 띄워 돈다. 모든 시험이 콘솔 오류 · 경고 · CSP 위반 0 을 본다
 - 준비물 · 견본은 코드로 만든다(`src/test/sample-files.ts` · `e2e-tests/files/make.mjs` · `scripts/samples.mjs`,
-  ffmpeg 필요). 결과를 커밋한다. 공개 자료는 라이선스 원문을 읽은 뒤에만 넣고 `public/samples/LICENSES.md` 에 적는다
+  ffmpeg 필요, 견본 글꼴은 `scripts/sample-font.py` 로 python3 · fontTools · brotli 필요). 결과를 커밋한다. 공개
+  자료는 라이선스 원문을 읽은 뒤에만 넣고 `public/samples/LICENSES.md` 에 적는다
 
 ## 글
 

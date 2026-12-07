@@ -1,23 +1,55 @@
 /**
  * 데모 견본(`public/samples/`)을 만든다(docs/guides/demo-app.md "견본", 출처는 `public/samples/LICENSES.md`).
  *
- *   node scripts/samples.mjs [formats|avocado|righteous ...]   (주지 않으면 셋 모두)
+ *   node scripts/samples.mjs [fonts|formats|images|media|code|data|models|archives|large|avocado|righteous ...]
+ *   (주지 않으면 모두)
  *
  * - formats: 직접 만든 파일(CC0 1.0). 그림 · 영상 · 오디오는 ffmpeg 의 시험 신호로, PDF · PLY · ZIP 은
  *   `src/test/sample-files.ts` 로 만든다
+ * - fonts · images · media · code · data · models · archives · large: 뷰어가 받는 확장자와 기능마다 견본을 둔
+ *   묶음이다(CC0 1.0, 바깥 자료 없음). 글꼴은 `scripts/sample-font.py`(fontTools · brotli)가 그리고, 묶음의
+ *   미리보기 그림은 그 글꼴로 ffmpeg 가 쓴다 — 그래서 fonts 가 먼저 돈다
  * - avocado: Khronos glTF Sample Assets 의 Avocado(CC0 1.0)를 받아 그림 셋을 512 px 로 줄인다(원본 8 MB → 약 0.6 MB)
  * - righteous: Google Fonts 의 Righteous(SIL OFL 1.1)와 `OFL.txt` 를 받는다. 글꼴은 고치지 않는다(OFL 의 예약
  *   글꼴 이름). 미리보기 그림은 그 글꼴로 ffmpeg 가 쓴다
  *
- * 받는 주소는 커밋으로 고정한다. ffmpeg 가 있어야 한다. 결과는 커밋한다(빌드 · CI 는 이 스크립트를 부르지 않는다).
+ * 받는 주소는 커밋으로 고정한다. ffmpeg(libx264 · libvpx · libaom · libtheora · libvorbis · libopus · libmp3lame ·
+ * libwebp · libfreetype)와 python3(fontTools · brotli)가 있어야 한다. 결과는 커밋한다(빌드 · CI 는 이 스크립트를 부르지 않는다).
  * Occupancy(`occupancy/`)는 cvp-labeling-timeseries 의 견본을 그대로 옮긴 것이라 여기서 만들지 않는다.
  */
 import {spawnSync} from 'node:child_process';
-import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {dirname, join} from 'node:path';
+import {deflateRawSync, gzipSync} from 'node:zlib';
 
-import {makePdf, makePly, makeZip} from '../src/test/sample-files.ts';
+import {parquetWriteBuffer} from 'hyparquet-writer';
+
+import {
+  make3mf,
+  makeBoxStep,
+  makeDae,
+  makeFbx,
+  makeGlb,
+  makeGltf,
+  makeIgesSurface,
+  makeKnotMesh,
+  makeObj,
+  makePcd,
+  makePdf,
+  makePly,
+  makeStl,
+  makeTar,
+  makeWasm,
+  makeZip,
+} from '../src/test/sample-files.ts';
 
 const ROOT = join(import.meta.dirname, '..');
 const SAMPLES = join(ROOT, 'public', 'samples');
@@ -66,10 +98,14 @@ async function download(url) {
   return new Uint8Array(await response.arrayBuffer());
 }
 
-function write(dir, files) {
+/** 폴더를 비우고 파일을 쓴다(이름 · 순서가 바뀐 옛 파일이 남지 않게). */
+function write(dir, files, {clean = false} = {}) {
+  if (clean) rmSync(dir, {recursive: true, force: true});
   mkdirSync(dir, {recursive: true});
-  for (const [name, bytes] of Object.entries(files))
+  for (const [name, bytes] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, name)), {recursive: true});
     writeFileSync(join(dir, name), bytes);
+  }
   console.log(`${dir}: ${Object.keys(files).join(' · ')}`);
 }
 
@@ -394,7 +430,851 @@ async function righteous() {
   }
 }
 
-const TASKS = {formats, avocado, righteous};
+// ---------------------------------------------------------------------------------------------------------------
+// 뷰어 · 기능마다 견본을 둔 묶음(CC0 1.0). 파일 목록은 `demo/intake/samples.ts`, 설명은 docs/guides/demo-app.md.
+
+const PIXEL_FONT = join(SAMPLES, 'fonts', 'cvp-pixel.ttf');
+
+/**
+ * 묶음의 미리보기 그림(480x270): 바탕색 위에 제목과 확장자 줄을 견본 글꼴(CVP Pixel)로 쓴다. 글은 파일로 넘겨
+ * ffmpeg 필터의 이스케이프를 피한다.
+ */
+function card(title, lines, color) {
+  if (!existsSync(PIXEL_FONT)) throw new Error('fonts 묶음을 먼저 만든다');
+  const dir = mkdtempSync(join(tmpdir(), 'cvp-viewers-card-'));
+  try {
+    const text = (value, size, y, name) => {
+      const file = join(dir, `${name}.txt`);
+      writeFileSync(file, value);
+      return `drawtext=fontfile=${PIXEL_FONT}:textfile=${file}:fontsize=${size}:fontcolor=white:x=28:y=${y}`;
+    };
+    const filters = [
+      text(title, 40, 36, 'title'),
+      ...lines.map((line, i) => text(line, 20, 120 + i * 34, `line${i}`)),
+    ];
+    return render('card.png', [
+      '-f',
+      'lavfi',
+      '-i',
+      `color=c=${color}:size=480x270:rate=1`,
+      '-frames:v',
+      '1',
+      '-vf',
+      filters.join(','),
+      ...BITEXACT,
+    ]);
+  } finally {
+    rmSync(dir, {recursive: true, force: true});
+  }
+}
+
+/** lavfi 입력 하나에서 그림 한 장. */
+const still = (name, source, extra = []) =>
+  render(name, ['-f', 'lavfi', '-i', source, '-frames:v', '1', ...extra, ...BITEXACT]);
+
+function fonts() {
+  const dir = join(SAMPLES, 'fonts');
+  rmSync(dir, {recursive: true, force: true});
+  const result = spawnSync('python3', [join(ROOT, 'scripts', 'sample-font.py'), dir], {
+    stdio: 'inherit',
+  });
+  if (result.status !== 0) throw new Error('sample-font.py 실패');
+  write(join(dir, 'thumbs'), {
+    'fonts.png': card(
+      'CVP Pixel',
+      ['ttf  otf  woff  woff2', 'Sphinx of black quartz,', 'judge my vow. 0123456789'],
+      '0x7c2d12'
+    ),
+  });
+}
+
+/** 결정적인 그러데이션(가로로 주황 → 파랑, 세로로 물결). */
+const GRADIENT =
+  "geq=r='255*(1-X/W)':g='80+60*sin(Y/H*PI*3+X/W*PI)':b='255*X/W',format=yuv420p";
+
+const SHAPES_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="640" height="360">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1e3a8a"/>
+      <stop offset="1" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="180" fill="url(#sky)"/>
+  <circle cx="80" cy="90" r="46" fill="#f97316"/>
+  <rect x="140" y="44" width="92" height="92" rx="12" fill="#2563eb" stroke="#93c5fd" stroke-width="4"/>
+  <polygon points="270,44 310,136 230,136" fill="#22c55e"/>
+  <text x="160" y="168" fill="#e2e8f0" font-family="sans-serif" font-size="12" text-anchor="middle">SVG: image, source or text</text>
+</svg>
+`;
+
+function images() {
+  const testcard = still('testcard.png', 'testsrc2=size=640x360:rate=1');
+  const files = {
+    'testcard.png': testcard,
+    'fractal.jpg': still('fractal.jpg', 'mandelbrot=size=640x480:rate=1', [
+      '-q:v',
+      '4',
+    ]),
+    // ffmpeg 의 `gradients` 는 seed 를 줘도 매번 달라 수식으로 그린다.
+    'gradient.webp': still('gradient.webp', 'nullsrc=size=640x360:rate=1', [
+      '-vf',
+      GRADIENT,
+      '-c:v',
+      'libwebp',
+      '-quality',
+      '80',
+    ]),
+    'life.gif': render('life.gif', [
+      '-f',
+      'lavfi',
+      '-i',
+      'life=size=120x90:rate=8:ratio=0.25:seed=7:mold=8:life_color=#f97316:death_color=#0f172a:mold_color=#1e3a8a',
+      '-t',
+      '3',
+      ...BITEXACT,
+    ]),
+    // APNG 도 확장자는 png 다. 브라우저가 그대로 움직인다.
+    'animated.png': render('animated.apng', [
+      '-f',
+      'lavfi',
+      '-i',
+      'life=size=96x72:rate=8:ratio=0.3:seed=3:mold=6:life_color=#22c55e:death_color=#0f172a:mold_color=#14532d',
+      '-t',
+      '2',
+      '-plays',
+      '0',
+      '-f',
+      'apng',
+      ...BITEXACT,
+    ]),
+    // 반투명: 둥근 테두리 밖이 비친다.
+    'alpha.png': still('alpha.png', 'testsrc2=size=320x320:rate=1', [
+      '-vf',
+      "format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='255*lt(hypot(X-W/2,Y-H/2),W/2)*min(1,(W/2-hypot(X-W/2,Y-H/2))/24)'",
+    ]),
+    'smpte.bmp': still('smpte.bmp', 'smptehdbars=size=256x144:rate=1', [
+      '-pix_fmt',
+      'bgr24',
+    ]),
+    'cells.avif': still(
+      'cells.avif',
+      'cellauto=size=320x240:rule=110:rate=1:random_seed=7',
+      [
+        '-vf',
+        'negate,format=yuv420p',
+        '-c:v',
+        'libaom-av1',
+        '-still-picture',
+        '1',
+        '-crf',
+        '30',
+      ]
+    ),
+    'favicon.ico': still('favicon.ico', 'testsrc2=size=64x64:rate=1', [
+      '-c:v',
+      'png',
+      '-pix_fmt',
+      'rgba',
+    ]),
+    'shapes.svg': SHAPES_SVG,
+    // 확장자가 없는 PNG: 앞 바이트(스니핑)로 그림 뷰어가 열린다.
+    snapshot: testcard,
+  };
+  write(join(SAMPLES, 'images'), files, {clean: true});
+  write(join(SAMPLES, 'images', 'thumbs'), {
+    'images.png': card(
+      'Images',
+      ['png  apng  jpg  gif  webp', 'svg  bmp  avif  ico', 'no extension (sniffed)'],
+      '0x1e3a8a'
+    ),
+  });
+}
+
+/** 3초의 화음: C · E · G 가 차례로 울리고 잦아든다. */
+const CHIME =
+  "aevalsrc='0.25*sin(2*PI*261.63*t)*exp(-1.2*t)+0.25*sin(2*PI*329.63*t)*exp(-1.2*(t-0.6))*gte(t,0.6)+0.25*sin(2*PI*392*t)*exp(-1.2*(t-1.2))*gte(t,1.2)':s=44100:d=3";
+
+function media() {
+  const video = (name, codec) =>
+    render(name, [
+      '-f',
+      'lavfi',
+      '-i',
+      'testsrc2=size=320x180:rate=15',
+      '-f',
+      'lavfi',
+      '-i',
+      'sine=frequency=440:sample_rate=48000',
+      '-t',
+      '3',
+      ...codec,
+      ...BITEXACT,
+    ]);
+  const h264 = [
+    '-c:v',
+    'libx264',
+    '-preset',
+    'slow',
+    '-crf',
+    '30',
+    '-pix_fmt',
+    'yuv420p',
+    '-c:a',
+    'aac',
+    '-b:a',
+    '48k',
+  ];
+  const sound = (name, codec) =>
+    render(name, ['-f', 'lavfi', '-i', CHIME, ...codec, ...BITEXACT]);
+  const files = {
+    'h264-aac.mp4': video('h264-aac.mp4', [...h264, '-movflags', '+faststart']),
+    'h264-aac.mov': video('h264-aac.mov', h264),
+    'h264-aac.m4v': video('h264-aac.m4v', [...h264, '-f', 'mp4']),
+    'vp9-opus.webm': video('vp9-opus.webm', [
+      '-c:v',
+      'libvpx-vp9',
+      '-b:v',
+      '0',
+      '-crf',
+      '40',
+      '-c:a',
+      'libopus',
+      '-b:a',
+      '32k',
+    ]),
+    'av1-opus.webm': video('av1-opus.webm', [
+      '-c:v',
+      'libaom-av1',
+      '-crf',
+      '40',
+      '-cpu-used',
+      '6',
+      '-c:a',
+      'libopus',
+      '-b:a',
+      '32k',
+    ]),
+    // Theora 는 Chromium 이 뺐다(Firefox 는 연다). ogv 가 실제로 담는 코덱이라 그대로 둔다.
+    'theora-vorbis.ogv': video('theora-vorbis.ogv', [
+      '-c:v',
+      'libtheora',
+      '-q:v',
+      '5',
+      '-c:a',
+      'libvorbis',
+      '-q:a',
+      '2',
+    ]),
+    'chime.mp3': sound('chime.mp3', ['-c:a', 'libmp3lame', '-b:a', '64k']),
+    'chime.wav': sound('chime.wav', ['-ar', '22050', '-c:a', 'pcm_s16le']),
+    'chime.flac': sound('chime.flac', ['-ar', '22050', '-c:a', 'flac']),
+    'chime-vorbis.ogg': sound('chime.ogg', ['-c:a', 'libvorbis', '-q:a', '2']),
+    'chime-opus.oga': sound('chime.oga', ['-c:a', 'libopus', '-b:a', '32k']),
+    'chime.m4a': sound('chime.m4a', ['-c:a', 'aac', '-b:a', '64k']),
+    'chime.aac': sound('chime.aac', ['-c:a', 'aac', '-b:a', '64k', '-f', 'adts']),
+    'chime.weba': sound('chime.weba', ['-c:a', 'libopus', '-b:a', '32k', '-f', 'webm']),
+  };
+  write(join(SAMPLES, 'media'), files, {clean: true});
+  write(join(SAMPLES, 'media', 'thumbs'), {
+    'media.png': card(
+      'Video & audio',
+      ['mp4  mov  m4v  webm  ogv', 'mp3  wav  flac  ogg  oga', 'm4a  aac  weba'],
+      '0x581c87'
+    ),
+  });
+}
+
+const CODE = {
+  'README.md': `# Text and code
+
+Every file in this folder opens in the text viewer. The ones below are
+highlighted by CodeMirror; the rest are plain text.
+
+| Language   | File          |
+| ---------- | ------------- |
+| TypeScript | \`app.tsx\`     |
+| Python     | \`analysis.py\` |
+| HTML       | \`index.html\`  |
+| CSS        | \`style.css\`   |
+| SQL        | \`query.sql\`   |
+| YAML       | \`config.yaml\` |
+| XML        | \`feed.xml\`    |
+| Markdown   | this file     |
+
+\`Makefile\` has no extension: the viewer reads its first bytes, finds text
+and opens it here, with the hex viewer in the viewer menu.
+`,
+  'notes.txt': `Plain text notes
+================
+
+Lines keep their breaks and long lines wrap.
+Unicode works too: 한국어 · 日本語 · Ελληνικά · emoji 🙂
+`,
+  'app.tsx': `import {useState} from 'react';
+
+interface CounterProps {
+  /** Where the count starts. */
+  start?: number;
+}
+
+export function Counter({start = 0}: CounterProps) {
+  const [count, setCount] = useState(start);
+  return (
+    <button type="button" onClick={() => setCount(n => n + 1)}>
+      Clicked {count} {count === 1 ? 'time' : 'times'}
+    </button>
+  );
+}
+`,
+  'analysis.py': `"""Rolling mean of a noisy signal."""
+
+from collections import deque
+from statistics import mean
+
+
+def rolling_mean(values, window=5):
+    buffer = deque(maxlen=window)
+    for value in values:
+        buffer.append(value)
+        yield mean(buffer)
+
+
+if __name__ == "__main__":
+    signal = [3, 5, 4, 8, 6, 7, 9, 12, 10, 11]
+    print([round(v, 2) for v in rolling_mean(signal)])
+`,
+  'index.html': `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sample page</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="card">
+      <h1>Hello</h1>
+      <p>This page is only here to be read as source.</p>
+    </main>
+  </body>
+</html>
+`,
+  'style.css': `:root {
+  --accent: #f97316;
+}
+
+.card {
+  max-width: 32rem;
+  margin: 4rem auto;
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #0f172a;
+    color: #e2e8f0;
+  }
+}
+`,
+  'query.sql': `-- Daily mean temperature per city for March 2026.
+SELECT city,
+       date_trunc('day', recorded_at) AS day,
+       round(avg(temperature_c), 1)   AS mean_c
+FROM readings
+WHERE recorded_at >= DATE '2026-03-01'
+  AND recorded_at <  DATE '2026-04-01'
+GROUP BY city, day
+ORDER BY city, day;
+`,
+  'config.yaml': `# Service settings
+service:
+  name: viewer-demo
+  port: 8080
+  features:
+    - archives
+    - parquet
+    - point-clouds
+limits:
+  text_initial_mb: 2
+  csv_initial_mb: 4
+`,
+  'feed.xml': `<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Sample feed</title>
+  <updated>2026-03-01T09:00:00Z</updated>
+  <entry>
+    <title>First entry</title>
+    <id>urn:uuid:00000000-0000-4000-8000-000000000001</id>
+    <updated>2026-03-01T09:00:00Z</updated>
+  </entry>
+</feed>
+`,
+  'main.rs': `use std::collections::HashMap;
+
+fn main() {
+    let text = "the quick brown fox jumps over the lazy dog the end";
+    let mut counts: HashMap<&str, usize> = HashMap::new();
+    for word in text.split_whitespace() {
+        *counts.entry(word).or_default() += 1;
+    }
+    println!("{:?}", counts.get("the"));
+}
+`,
+  'main.go': `package main
+
+import "fmt"
+
+func fib(n int) int {
+	if n < 2 {
+		return n
+	}
+	return fib(n-1) + fib(n-2)
+}
+
+func main() {
+	fmt.Println(fib(20))
+}
+`,
+  'hello.c': `#include <stdio.h>
+
+int main(void) {
+    for (int i = 1; i <= 3; i++) {
+        printf("hello %d\\n", i);
+    }
+    return 0;
+}
+`,
+  'Main.java': `public class Main {
+    public static void main(String[] args) {
+        var total = java.util.stream.IntStream.rangeClosed(1, 100).sum();
+        System.out.println("Sum: " + total);
+    }
+}
+`,
+  'deploy.sh': `#!/usr/bin/env bash
+set -euo pipefail
+
+npm ci
+npm run build
+echo "built $(ls dist | wc -l) files"
+`,
+  'Cargo.toml': `[package]
+name = "word-count"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+`,
+  'settings.ini': `[display]
+theme = dark
+font_size = 14
+
+[network]
+timeout = 30
+retries = 3
+`,
+  'fix.diff': `--- a/greet.py
++++ b/greet.py
+@@ -1,3 +1,3 @@
+ def greet(name):
+-    return "Hello " + name
++    return f"Hello, {name}!"
+`,
+  'movie.srt': `1
+00:00:01,000 --> 00:00:03,000
+A test pattern appears.
+
+2
+00:00:03,500 --> 00:00:05,000
+Then a 440 Hz tone.
+`,
+  'movie.vtt': `WEBVTT
+
+00:00:01.000 --> 00:00:03.000
+A test pattern appears.
+
+00:00:03.500 --> 00:00:05.000
+Then a 440 Hz tone.
+`,
+  '.gitignore': `node_modules/
+dist/
+*.log
+`,
+  '.editorconfig': `root = true
+
+[*]
+indent_style = space
+indent_size = 2
+end_of_line = lf
+`,
+  Makefile: `.PHONY: build test
+
+build:
+\tnpm run build
+
+test:
+\tnpm test
+`,
+  'flow.drawio': `<mxfile host="cvp-viewers">
+  <diagram name="Flow" id="flow">
+    <mxGraphModel>
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="drop" value="Drop a file" style="rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="120" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="view" value="View it" style="rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="220" y="40" width="120" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="edge" edge="1" parent="1" source="drop" target="view">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
+`,
+};
+
+function code() {
+  write(join(SAMPLES, 'code'), CODE, {clean: true});
+  write(join(SAMPLES, 'code', 'thumbs'), {
+    'code.png': card(
+      'Text & code',
+      [
+        'tsx  py  html  css  sql',
+        'yaml  xml  md  rs  go  c',
+        'srt  vtt  diff  Makefile',
+      ],
+      '0x14532d'
+    ),
+  });
+}
+
+const CITIES = ['Seoul', 'Busan', 'Incheon', 'Daegu', 'Gwangju', 'Daejeon'];
+
+function weatherCsv() {
+  const lines = ['id,city,temperature_c,humidity_pct,recorded_at,note'];
+  for (let i = 0; i < 200; i++) {
+    const t = (12 + 9 * Math.sin(i / 9)).toFixed(1);
+    const h = i % 17 === 0 ? '' : String(Math.round(55 + 25 * Math.cos(i / 13)));
+    const day = String(1 + (i % 28)).padStart(2, '0');
+    // 따옴표 안의 쉼표 · 줄바꿈 · 따옴표("")와 빈 칸이 섞인다.
+    const note =
+      i % 11 === 0
+        ? '"rain, then clear"'
+        : i % 23 === 0
+          ? '"sensor said ""check me""\nsecond line"'
+          : i % 7 === 0
+            ? '맑음'
+            : '';
+    lines.push(
+      `${i + 1},${CITIES[i % CITIES.length]},${t},${h},2026-03-${day}T09:00:00Z,${note}`
+    );
+  }
+  return `${lines.join('\n')}\n`;
+}
+
+function data() {
+  const rows = 5000;
+  const start = Date.UTC(2026, 2, 1);
+  const parquet = parquetWriteBuffer({
+    columnData: [
+      {
+        name: 'id',
+        data: Int32Array.from({length: rows}, (_, i) => i + 1),
+        type: 'INT32',
+      },
+      {
+        name: 'recorded_at',
+        data: Array.from({length: rows}, (_, i) => new Date(start + i * 60_000)),
+        type: 'TIMESTAMP',
+      },
+      {
+        name: 'city',
+        data: Array.from({length: rows}, (_, i) => CITIES[i % CITIES.length]),
+        type: 'STRING',
+      },
+      {
+        name: 'temperature_c',
+        data: Float64Array.from(
+          {length: rows},
+          (_, i) => Math.round((12 + 9 * Math.sin(i / 90)) * 100) / 100
+        ),
+        type: 'DOUBLE',
+      },
+      {
+        name: 'ratio',
+        data: Float32Array.from({length: rows}, (_, i) => (i % 100) / 100),
+        type: 'FLOAT',
+      },
+      {
+        name: 'bytes_total',
+        data: BigInt64Array.from(
+          {length: rows},
+          (_, i) => 10_000_000_000n + BigInt(i) * 4096n
+        ),
+        type: 'INT64',
+      },
+      {
+        name: 'online',
+        data: Array.from({length: rows}, (_, i) => i % 5 !== 0),
+        type: 'BOOLEAN',
+      },
+      {
+        name: 'note',
+        data: Array.from({length: rows}, (_, i) =>
+          i % 3 === 0 ? `check #${i}` : null
+        ),
+        type: 'STRING',
+        nullable: true,
+      },
+      {
+        name: 'tags',
+        data: Array.from({length: rows}, (_, i) => ({
+          level: i % 4,
+          tags: i % 2 ? ['a'] : [],
+        })),
+        type: 'JSON',
+      },
+    ],
+    rowGroupSize: 1000,
+  });
+  const files = {
+    'catalog.json': `${JSON.stringify(
+      {
+        name: 'cvp-viewers data sample',
+        version: 2,
+        license: 'CC0-1.0',
+        updated: '2026-03-01T09:00:00Z',
+        owner: {team: 'viewers', contact: null},
+        stations: CITIES.map((city, i) => ({
+          id: i + 1,
+          city,
+          location: {lat: 35 + i * 0.4, lon: 126.5 + i * 0.3},
+          active: i % 2 === 0,
+          sensors: [
+            {kind: 'temperature', unit: '°C'},
+            {kind: 'humidity', unit: '%'},
+          ],
+        })),
+      },
+      null,
+      2
+    )}\n`,
+    'stations.geojson': `${JSON.stringify(
+      {
+        type: 'FeatureCollection',
+        features: CITIES.map((city, i) => ({
+          type: 'Feature',
+          properties: {name: city, elevation_m: 20 + i * 15},
+          geometry: {type: 'Point', coordinates: [126.5 + i * 0.3, 35 + i * 0.4]},
+        })),
+      },
+      null,
+      2
+    )}\n`,
+    // 한 줄에 JSON 하나: 문서 전체가 JSON 이 아니라 JSON 뷰어는 원문을 보인다.
+    'events.jsonl': `${Array.from({length: 40}, (_, i) =>
+      JSON.stringify({
+        ts: `2026-03-01T09:${String(i).padStart(2, '0')}:00Z`,
+        level: ['info', 'warn', 'error'][i % 3],
+        msg: `event ${i}`,
+      })
+    ).join('\n')}\n`,
+    'weather.csv': weatherCsv(),
+    // 유럽식 엑셀: 세미콜론으로 나누고 소수점은 쉼표다. 구분자는 첫 줄로 고른다.
+    'prices-eu.csv': `${['product;price_eur;stock', ...Array.from({length: 30}, (_, i) => `item-${i + 1};${(4.5 + i * 1.25).toFixed(2).replace('.', ',')};${(i * 7) % 40}`)].join('\n')}\n`,
+    'readings.tsv': `${['sensor\tvalue\tunit', ...Array.from({length: 50}, (_, i) => `s${(i % 5) + 1}\t${(20 + Math.sin(i) * 3).toFixed(2)}\t°C`)].join('\n')}\n`,
+    'typed.parquet': new Uint8Array(parquet),
+    'report.pdf': makePdf(12),
+    'firmware.bin': noise(16_384, 11),
+    'add.wasm': makeWasm(),
+  };
+  write(join(SAMPLES, 'data'), files, {clean: true});
+  write(join(SAMPLES, 'data', 'thumbs'), {
+    'data.png': card(
+      'Data & documents',
+      ['json  geojson  jsonl', 'csv  tsv  parquet  pdf', 'bin  wasm (hex)'],
+      '0x0c4a6e'
+    ),
+  });
+}
+
+function models() {
+  const mesh = makeKnotMesh();
+  const files = {
+    'torus.ply': makePly(6000),
+    'sphere.pcd': makePcd('ascii'),
+    'terrain.pcd': makePcd('binary'),
+    'knot.gltf': makeGltf(mesh),
+    'knot.glb': makeGlb(mesh),
+    'knot.obj': makeObj(mesh),
+    'knot.stl': makeStl(mesh),
+    'knot.dae': makeDae(mesh),
+    'knot.3mf': make3mf(mesh),
+    'knot.fbx': makeFbx(mesh),
+    'box.step': makeBoxStep(),
+    'surface.igs': makeIgesSurface(),
+  };
+  write(join(SAMPLES, 'models'), files, {clean: true});
+  write(join(SAMPLES, 'models', 'thumbs'), {
+    'models.png': card(
+      '3D models',
+      ['ply  pcd (points)', 'gltf  glb  obj  stl  dae', '3mf  fbx  step  igs'],
+      '0x134e4a'
+    ),
+  });
+}
+
+function archives() {
+  const page = (n, source) =>
+    still(
+      `page${n}.jpg`,
+      `${source}${source.includes('=') ? ':' : '='}size=320x480:rate=1`,
+      ['-q:v', '6']
+    );
+  const logs = day =>
+    Array.from({length: 120}, (_, i) => {
+      const minute = String(i % 60).padStart(2, '0');
+      const hour = String(9 + Math.floor(i / 60)).padStart(2, '0');
+      return `2026-03-${day}T${hour}:${minute}:00Z ${['INFO', 'WARN', 'INFO', 'DEBUG'][i % 4]} request ${i} took ${(i * 37) % 250} ms`;
+    }).join('\n') + '\n';
+  const files = {
+    // deflate 로 줄인 zip. 안의 폴더 계층을 따라 들어간다.
+    'project.zip': makeZip(
+      {
+        'README.md': '# Project\n\nA deflated zip. Folders inside open like folders.\n',
+        'src/main.py': CODE['analysis.py'],
+        'src/web/index.html': CODE['index.html'],
+        'src/web/style.css': CODE['style.css'],
+        'docs/notes.txt': CODE['notes.txt'],
+        'data/weather.csv': weatherCsv(),
+        'data/shapes.svg': SHAPES_SVG,
+      },
+      deflateRawSync
+    ),
+    // 만화책 묶음(cbz)은 그림을 담은 zip 이다.
+    'comic.cbz': makeZip({
+      '01.jpg': page(1, 'testsrc2'),
+      '02.jpg': page(2, 'mandelbrot'),
+      '03.jpg': page(3, 'rgbtestsrc'),
+      '04.jpg': page(4, 'smptebars'),
+    }),
+    'backup.tar': makeTar({
+      'backup/settings.ini': CODE['settings.ini'],
+      'backup/config/app.yaml': CODE['config.yaml'],
+      'backup/config/feed.xml': CODE['feed.xml'],
+      'backup/images/shapes.svg': SHAPES_SVG,
+    }),
+    // gzip 으로 감싼 tar 는 메모리에 통째로 푼다. 확장자 둘(`.tar.gz` · `.tgz`) 모두 아카이브다.
+    'logs.tar.gz': gzipSync(
+      makeTar({
+        'logs/2026-03-01.log': logs('01'),
+        'logs/2026-03-02.log': logs('02'),
+        'logs/2026-03-03.log': logs('03'),
+      }),
+      {level: 9}
+    ),
+    'release.tgz': gzipSync(
+      makeTar({
+        'release/add.wasm': makeWasm(),
+        'release/README.md': '# Release\n\nA wasm module and its notes.\n',
+      }),
+      {level: 9}
+    ),
+  };
+  // gzip 머리의 시각 · OS 칸을 고정해 같은 입력이면 같은 바이트가 나오게 한다.
+  for (const name of ['logs.tar.gz', 'release.tgz']) {
+    files[name].fill(0, 4, 8);
+    files[name][9] = 255;
+  }
+  write(join(SAMPLES, 'archives'), files, {clean: true});
+  write(join(SAMPLES, 'archives', 'thumbs'), {
+    'archives.png': card(
+      'Archives',
+      ['zip (deflate)  cbz', 'tar  tar.gz  tgz', 'open them like folders'],
+      '0x713f12'
+    ),
+  });
+}
+
+function large() {
+  // 2 MB 를 넘는 글: 텍스트 뷰어는 앞 2 MB 만 읽고 "더 읽기" 를 준다.
+  const levels = ['INFO', 'INFO', 'INFO', 'DEBUG', 'WARN', 'INFO', 'ERROR'];
+  const paths = [
+    '/api/files',
+    '/api/files/:id',
+    '/api/archives',
+    '/health',
+    '/api/parquet/pages',
+  ];
+  const lines = [];
+  let bytes = 0;
+  for (let i = 0; bytes < 3 * 1024 * 1024; i++) {
+    const t = new Date(Date.UTC(2026, 2, 1) + i * 250).toISOString();
+    const line = `${t} ${levels[i % levels.length].padEnd(5)} req=${String(i).padStart(6, '0')} GET ${paths[(i * 7) % paths.length]} status=${i % 53 === 0 ? 500 : 200} took=${(i * 37) % 900}ms`;
+    lines.push(line);
+    bytes += line.length + 1;
+  }
+  const rows = 100_000;
+  const start = Date.UTC(2026, 0, 1);
+  const parquet = parquetWriteBuffer({
+    columnData: [
+      {
+        name: 'recorded_at',
+        data: Array.from({length: rows}, (_, i) => new Date(start + i * 1000)),
+        type: 'TIMESTAMP',
+      },
+      {
+        name: 'sensor',
+        data: Array.from({length: rows}, (_, i) => `s${(i % 8) + 1}`),
+        type: 'STRING',
+      },
+      {
+        name: 'temperature_c',
+        data: Float64Array.from(
+          {length: rows},
+          (_, i) => Math.round((20 + 6 * Math.sin(i / 3600)) * 10) / 10
+        ),
+        type: 'DOUBLE',
+      },
+    ],
+    rowGroupSize: 10_000,
+  });
+  write(
+    join(SAMPLES, 'large'),
+    {
+      'server.log': `${lines.join('\n')}\n`,
+      'sensors.parquet': new Uint8Array(parquet),
+      'manual.pdf': makePdf(120),
+    },
+    {clean: true}
+  );
+  write(join(SAMPLES, 'large', 'thumbs'), {
+    'large.png': card(
+      'Large files',
+      ['3 MB log: read more', '100k-row parquet: pages', '120-page pdf'],
+      '0x3f3f46'
+    ),
+  });
+}
+
+const TASKS = {
+  fonts,
+  formats,
+  images,
+  media,
+  code,
+  data,
+  models,
+  archives,
+  large,
+  avocado,
+  righteous,
+};
 const names = process.argv.slice(2);
 for (const name of names.length > 0 ? names : Object.keys(TASKS)) {
   const task = TASKS[name];

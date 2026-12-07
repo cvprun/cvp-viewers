@@ -76,6 +76,14 @@
     "failed": "Could not open the {{name}} sample.",
     "sets": {
       "formats": "One generated file per format: images, video, audio, PDF, tables, code, a point cloud and a zip.",
+      "images": "PNG (animated APNG and transparency too), JPEG, GIF, WebP, SVG, BMP, AVIF and ICO, plus an image with no extension found by its first bytes.",
+      "media": "H.264, VP9, AV1 and Theora video and MP3, WAV, FLAC, Vorbis, Opus and AAC audio, in every container (mp4, mov, webm, ogg …).",
+      "code": "The eight languages CodeMirror highlights, plus Rust, Go, C, subtitles, a diff, config files and a Makefile with no extension.",
+      "data": "JSON as a tree, GeoJSON, JSONL, CSV with quotes and semicolons, TSV, a Parquet table of many types, a 12-page PDF and binary files for the hex viewer.",
+      "models": "One knot as glTF, GLB, OBJ, STL, DAE, 3MF and FBX, point clouds as PLY and PCD, and CAD as STEP and IGES.",
+      "fonts": "One hand-drawn pixel typeface as TTF, OTF, WOFF and WOFF2.",
+      "archives": "A deflated zip, a cbz comic, tar, tar.gz and tgz. Walk into them like folders and open the files inside.",
+      "large": "A 3 MB log (the first 2 MB, then read more), a 100k-row Parquet table (only the pages on screen) and a 120-page PDF.",
       "occupancy": "A Parquet table of office temperature, humidity, light and CO₂ every minute, with occupied ranges as a CVP manifest.",
       "avocado": "A glTF model of a halved avocado with color, roughness and normal textures.",
       "righteous": "A rounded display typeface, with the original font license alongside."

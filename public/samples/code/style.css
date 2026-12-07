@@ -1,0 +1,18 @@
+:root {
+  --accent: #f97316;
+}
+
+.card {
+  max-width: 32rem;
+  margin: 4rem auto;
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #0f172a;
+    color: #e2e8f0;
+  }
+}

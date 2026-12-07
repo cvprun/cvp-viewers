@@ -47,15 +47,28 @@ pane 모듈을 기억하므로 렌더마다 새 함수를 만들면 다시 받�
 폴더가 된다(`formats/`). 목록은 `demo/intake/samples.ts`, 출처 · 라이선스는 `public/samples/LICENSES.md` 다.
 `demo/intake/samples.test.ts` 가 파일이 있고 크기 합이 맞고 `LICENSES.md` 가 그 폴더를 적는지 본다.
 
-| 묶음                        | 내용                                                                                                               | 만든 곳                            |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------- |
-| Format tour(`formats/`)     | 형식마다 하나: 글 · 확장자 없는 글 · JSON · CSV · 코드 · 그림 다섯 · VP9 영상 · Opus 소리 · PDF · PLY · 이진 · zip | `scripts/samples.mjs formats`(CC0) |
-| UCI Occupancy(`occupancy/`) | Parquet 하나와 라벨(`.cvp.json`, 확장 뷰어로 열린다)                                                               | cvp-labeling-timeseries 의 견본    |
-| glTF Avocado(`avocado/`)    | 그림을 입힌 GLB                                                                                                    | `scripts/samples.mjs avocado`      |
-| Righteous(`righteous/`)     | TTF 글꼴과 `OFL.txt`                                                                                               | `scripts/samples.mjs righteous`    |
+| 묶음                        | 내용                                                                                                                                                                             | 만든 곳                             |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Format tour(`formats/`)     | 형식마다 하나: 글 · 확장자 없는 글 · JSON · CSV · 코드 · 그림 다섯 · VP9 영상 · Opus 소리 · PDF · PLY · 이진 · zip                                                               | `scripts/samples.mjs formats`(CC0)  |
+| Images(`images/`)           | 그림 뷰어의 확장자 모두: PNG · APNG(움직임) · 반투명 PNG · JPEG · GIF · WebP · SVG · BMP · AVIF · ICO, 확장자 없는 PNG(스니핑)                                                   | `scripts/samples.mjs images`(CC0)   |
+| Video & audio(`media/`)     | 영상 그릇 다섯(mp4 · mov · m4v: H.264+AAC, webm: VP9 · AV1+Opus, ogv: Theora+Vorbis)과 소리 여덟(mp3 · wav · flac · ogg · oga · m4a · aac · weba)                                | `scripts/samples.mjs media`(CC0)    |
+| Text & code(`code/`)        | 강조 언어 여덟(tsx · py · html · css · sql · yaml · xml · md)과 강조 없는 글(rs · go · c · java · sh · toml · ini · diff · srt · vtt · 점 파일 · drawio), 확장자 없는 `Makefile` | `scripts/samples.mjs code`(CC0)     |
+| Data & documents(`data/`)   | JSON · GeoJSON · JSONL(원문으로 떨어진다) · 따옴표 · 빈 칸 · 줄바꿈이 섞인 CSV · 세미콜론 CSV · TSV · Parquet(형 여덟 · null · 행 묶음 다섯) · 12쪽 PDF · 헥스로 보는 bin · wasm | `scripts/samples.mjs data`(CC0)     |
+| 3D models(`models/`)        | 점군(PLY · ASCII PCD · 이진 PCD), 같은 매듭의 메시 일곱(glTF · GLB · OBJ · STL · DAE · 3MF · FBX), CAD(STEP 상자 · IGES 곡면)                                                    | `scripts/samples.mjs models`(CC0)   |
+| CVP Pixel(`fonts/`)         | 직접 그린 픽셀 글꼴 하나를 TTF · OTF(CFF) · WOFF · WOFF2 로                                                                                                                      | `scripts/samples.mjs fonts`(CC0)    |
+| Archives(`archives/`)       | deflate zip(폴더 계층) · cbz(그림 쪽) · tar · tar.gz · tgz                                                                                                                       | `scripts/samples.mjs archives`(CC0) |
+| Large files(`large/`)       | 3 MB 로그(텍스트 뷰어의 "더 읽기") · 10만 행 Parquet(행 묶음 열, 쪽 읽기) · 120쪽 PDF                                                                                            | `scripts/samples.mjs large`(CC0)    |
+| UCI Occupancy(`occupancy/`) | Parquet 하나와 라벨(`.cvp.json`, 확장 뷰어로 열린다)                                                                                                                             | cvp-labeling-timeseries 의 견본     |
+| glTF Avocado(`avocado/`)    | 그림을 입힌 GLB                                                                                                                                                                  | `scripts/samples.mjs avocado`       |
+| Righteous(`righteous/`)     | TTF 글꼴과 `OFL.txt`                                                                                                                                                             | `scripts/samples.mjs righteous`     |
 
-`scripts/samples.mjs` 는 ffmpeg 가 있어야 하고 공개 자료는 커밋으로 고정한 주소에서 받는다. 결과를 커밋한다(빌드 ·
-CI 는 부르지 않는다).
+`scripts/samples.mjs` 는 ffmpeg 와 python3(fontTools · brotli, 글꼴을 그리는 `scripts/sample-font.py`)가 있어야
+하고 공개 자료는 커밋으로 고정한 주소에서 받는다. 결과를 커밋한다(빌드 · CI 는 부르지 않는다). 묶음의 미리보기
+그림은 CVP Pixel 글꼴로 쓰므로 `fonts` 가 먼저 돈다. 메시 · 점군 · CAD · TAR · wasm 은 `src/test/sample-files.ts`
+가 만들고 `src/test/sample-files.test.ts` 가 three 로더 · 아카이브 읽기로 되읽는다.
+
+ogv(Theora)는 Chromium 이 Theora 를 빼서 Chrome · Edge 에서는 재생되지 않는다(Firefox 는 연다). 실제 ogv 가 담는
+코덱이라 그대로 둔다.
 
 ## E2E
 
@@ -80,6 +93,12 @@ Righteous 를 쓴다.
 | 12  | zip 안의 폴더로 들어가 파일을 열고 내려받은 내용이 원본과 같다               |
 | 13  | `.cvp.json` 이 데모가 더한 뷰어로 열린다                                     |
 | 14  | 견본 묶음을 고르면 그 폴더가 생기고, 안의 zip 으로 들어간다                  |
+
+`e2e-tests/samples.spec.ts` 는 종류별 견본 묶음마다 시험 하나로, 묶음을 고르고 안의 파일을 모두 열어 뷰어가 끝까지
+그렸는지 본다: 그림은 풀린 크기, 영상은 첫 프레임 · 소리는 길이, 3D 는 정점 · 점 수, 글꼴은 그 글꼴로 그린 미리보기,
+표 · Parquet 는 머리와 칸, PDF 는 캔버스, 글은 CodeMirror, 이진은 헥스. 몇 파일은 기능을 더 본다(따옴표 · 세미콜론
+CSV, Parquet 의 형, 강조 언어 이름). 아카이브 묶음은 다섯 아카이브에 들어가 안의 파일을 열고, 큰 파일 묶음은 로그의
+"더 읽기" 를 누른다. Theora(`theora-vorbis.ogv`)는 Chromium 이 풀지 못해 뷰어가 열리는 것만 본다.
 
 창에 끌어다 놓기는 페이지 안에서 만든 `DataTransfer` 로 보낸다(`e2e-tests/files.ts` 의 `dropFiles`). 이 방법으로는
 폴더 항목을 만들 수 없어 폴더는 "폴더 추가" 의 입력에 `setInputFiles` 로 넣는다. 놓은 폴더를 읽는 길

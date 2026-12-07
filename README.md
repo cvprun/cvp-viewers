@@ -33,8 +33,10 @@ between candidates and can make one the default for that kind of file. Hosts can
 
 - **Files**: drop files, folders or a zip anywhere in the window, or use **Add files** / **Add folder**. Folders and
   zips open like folders; click a file to view it and use the arrow keys to move to the next one.
-- **Samples**: with nothing loaded, pick a bundled sample: a format tour (one generated file per format), a UCI
-  Parquet table with a CVP manifest, the glTF Avocado and the Righteous font.
+- **Samples**: with nothing loaded, pick a bundled sample: a format tour (one file per format), eight generated sets
+  that cover every extension and feature in the table above by kind (images, video and audio, text and code, data
+  and documents, 3D, fonts, archives, large files), a UCI Parquet table with a CVP manifest, the glTF Avocado and the
+  Righteous font.
 - **Memory only**: everything lives in the tab. Reloading it clears the files and the default viewer choices.
 - **Extension viewer**: `.cvp.json` manifests open in a summary viewer the demo adds through `extraViewers`
   ([`demo/viewers/`](demo/viewers/)).

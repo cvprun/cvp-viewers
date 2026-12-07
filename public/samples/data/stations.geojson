@@ -1,0 +1,89 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Seoul",
+        "elevation_m": 20
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          126.5,
+          35
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Busan",
+        "elevation_m": 35
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          126.8,
+          35.4
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Incheon",
+        "elevation_m": 50
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          127.1,
+          35.8
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Daegu",
+        "elevation_m": 65
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          127.4,
+          36.2
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Gwangju",
+        "elevation_m": 80
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          127.7,
+          36.6
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Daejeon",
+        "elevation_m": 95
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          128,
+          37
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+Plain text notes
+================
+
+Lines keep their breaks and long lines wrap.
+Unicode works too: 한국어 · 日本語 · Ελληνικά · emoji 🙂

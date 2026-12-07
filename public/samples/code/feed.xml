@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Sample feed</title>
+  <updated>2026-03-01T09:00:00Z</updated>
+  <entry>
+    <title>First entry</title>
+    <id>urn:uuid:00000000-0000-4000-8000-000000000001</id>
+    <updated>2026-03-01T09:00:00Z</updated>
+  </entry>
+</feed>

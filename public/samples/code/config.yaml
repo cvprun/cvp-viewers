@@ -1,0 +1,11 @@
+# Service settings
+service:
+  name: viewer-demo
+  port: 8080
+  features:
+    - archives
+    - parquet
+    - point-clouds
+limits:
+  text_initial_mb: 2
+  csv_initial_mb: 4

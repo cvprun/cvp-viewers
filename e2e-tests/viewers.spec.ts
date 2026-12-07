@@ -123,11 +123,22 @@ test('5. draws the first PDF page through the worker', async ({page}) => {
           const canvas = document.querySelector<HTMLCanvasElement>(
             '[role="dialog"] canvas'
           );
-          const context = canvas?.getContext('2d');
-          if (!canvas || !context || canvas.width === 0) return false;
-          const {data} = context.getImageData(0, 0, canvas.width, 8);
+          if (!canvas || canvas.width === 0) return false;
+          // 폴링마다 새 캔버스에 옮겨 읽는다. 같은 캔버스를 거듭 읽으면 Chrome 이 willReadFrequently 경고를 낸다.
+          const probe = document.createElement('canvas');
+          probe.width = canvas.width;
+          probe.height = 8;
+          const context = probe.getContext('2d');
+          if (!context) return false;
+          context.drawImage(canvas, 0, 0);
+          const {data} = context.getImageData(0, 0, probe.width, 8);
           for (let i = 0; i < data.length; i += 4) {
-            if (data[i] < 200 || data[i + 1] < 200 || data[i + 2] < 200) return true;
+            // 그리기 전의 투명한 점은 세지 않는다.
+            if (
+              data[i + 3] > 0 &&
+              (data[i] < 200 || data[i + 1] < 200 || data[i + 2] < 200)
+            )
+              return true;
           }
           return false;
         }),

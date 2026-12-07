@@ -1,0 +1,126 @@
+{
+  "name": "cvp-viewers data sample",
+  "version": 2,
+  "license": "CC0-1.0",
+  "updated": "2026-03-01T09:00:00Z",
+  "owner": {
+    "team": "viewers",
+    "contact": null
+  },
+  "stations": [
+    {
+      "id": 1,
+      "city": "Seoul",
+      "location": {
+        "lat": 35,
+        "lon": 126.5
+      },
+      "active": true,
+      "sensors": [
+        {
+          "kind": "temperature",
+          "unit": "°C"
+        },
+        {
+          "kind": "humidity",
+          "unit": "%"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "city": "Busan",
+      "location": {
+        "lat": 35.4,
+        "lon": 126.8
+      },
+      "active": false,
+      "sensors": [
+        {
+          "kind": "temperature",
+          "unit": "°C"
+        },
+        {
+          "kind": "humidity",
+          "unit": "%"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "city": "Incheon",
+      "location": {
+        "lat": 35.8,
+        "lon": 127.1
+      },
+      "active": true,
+      "sensors": [
+        {
+          "kind": "temperature",
+          "unit": "°C"
+        },
+        {
+          "kind": "humidity",
+          "unit": "%"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "city": "Daegu",
+      "location": {
+        "lat": 36.2,
+        "lon": 127.4
+      },
+      "active": false,
+      "sensors": [
+        {
+          "kind": "temperature",
+          "unit": "°C"
+        },
+        {
+          "kind": "humidity",
+          "unit": "%"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "city": "Gwangju",
+      "location": {
+        "lat": 36.6,
+        "lon": 127.7
+      },
+      "active": true,
+      "sensors": [
+        {
+          "kind": "temperature",
+          "unit": "°C"
+        },
+        {
+          "kind": "humidity",
+          "unit": "%"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "city": "Daejeon",
+      "location": {
+        "lat": 37,
+        "lon": 128
+      },
+      "active": false,
+      "sensors": [
+        {
+          "kind": "temperature",
+          "unit": "°C"
+        },
+        {
+          "kind": "humidity",
+          "unit": "%"
+        }
+      ]
+    }
+  ]
+}

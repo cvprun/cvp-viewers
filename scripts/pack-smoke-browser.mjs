@@ -116,17 +116,32 @@ window.__smoke = {
 };
 `;
 
-/** 첫 쪽 캔버스에 흰색이 아닌 점이 있는가(PDF 의 색 띠). */
+/**
+ * PDF 첫 쪽이 칠해질 때까지 기다린다(위 8 줄에 흰색이 아닌 픽셀). pdf.js 는 캔버스 크기를 먼저 정하고 나중에 그리므로
+ * 크기만 보고 한 번 읽으면 그리기 전의 빈 캔버스를 볼 수 있다.
+ */
 async function pdfPainted(page) {
-  return page.evaluate(() => {
-    const canvas = globalThis.document.querySelector('[role="dialog"] canvas');
-    if (!canvas || canvas.width === 0) return false;
-    const {data} = canvas.getContext('2d').getImageData(0, 0, canvas.width, 8);
-    for (let i = 0; i < data.length; i += 4) {
-      if (data[i] < 200 || data[i + 1] < 200 || data[i + 2] < 200) return true;
-    }
-    return false;
-  });
+  return page
+    .waitForFunction(
+      () => {
+        const canvas = globalThis.document.querySelector('[role="dialog"] canvas');
+        if (!canvas || canvas.width === 0) return false;
+        const {data} = canvas.getContext('2d').getImageData(0, 0, canvas.width, 8);
+        for (let i = 0; i < data.length; i += 4) {
+          // 그리기 전의 투명한 점은 세지 않는다.
+          if (
+            data[i + 3] > 0 &&
+            (data[i] < 200 || data[i + 1] < 200 || data[i + 2] < 200)
+          )
+            return true;
+        }
+        return false;
+      },
+      null,
+      {timeout: 10_000}
+    )
+    .then(() => true)
+    .catch(() => false);
 }
 
 /** @param {{root: string, smoke: string}} options */
@@ -212,7 +227,8 @@ export default async function browserSmoke({root, smoke}) {
         {timeout: 30_000}
       )
     );
-    if (results.pdf && !(await pdfPainted(page))) problems.push('PDF 첫 쪽이 비었다');
+    if (results.pdf && !(await pdfPainted(page)))
+      problems.push('PDF 첫 쪽이 10초 안에 칠해지지 않았다');
 
     await page.evaluate(() => globalThis.__smoke.go(1));
     results.step = await wait('STEP', () =>

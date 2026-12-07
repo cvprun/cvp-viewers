@@ -11,6 +11,21 @@
   `mandelbrot` · `gradients` · `life` · `sine`)로, PDF · PLY · ZIP 을 `src/test/sample-files.ts` 로, 글 · 표 · 코드를
   스크립트 안의 글로 만든다. 바깥 자료가 들어 있지 않다
 
+## 종류별 묶음
+
+- 라이선스: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+- 직접 만든 파일이다. 바깥 자료가 들어 있지 않다. `scripts/samples.mjs <묶음>` 이 만든다
+  - Images(`images/`): ffmpeg 의 시험 신호(`testsrc2` · `mandelbrot` · `gradients` · `life` · `smptehdbars` ·
+    `cellauto`)와 스크립트 안의 SVG
+  - Video & audio(`media/`): ffmpeg 의 시험 신호(`testsrc2` · `sine`)와 수식으로 만든 화음(`aevalsrc`)
+  - Text & code(`code/`) · Data & documents(`data/`): 스크립트 안의 글과 수식으로 만든 표 · Parquet,
+    `src/test/sample-files.ts` 의 PDF · wasm, 의사 난수 바이트
+  - 3D models(`models/`): `src/test/sample-files.ts` 가 수식으로 만든 매듭 · 구 · 지형 · 상자 · 곡면
+  - CVP Pixel(`fonts/`): `scripts/sample-font.py` 가 5x7 칸에 직접 그린 글자로 만든 글꼴
+  - Archives(`archives/`) · Large files(`large/`): 위 묶음의 글 · 그림을 zip · tar · gzip 으로 싸거나 수식으로
+    늘린 것
+- 미리보기 그림은 CVP Pixel 글꼴로 ffmpeg 가 쓴 것이다
+
 ## UCI Occupancy Detection (`occupancy/`)
 
 - 라이선스: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
