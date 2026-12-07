@@ -1,4 +1,4 @@
-import {useMemo, useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
 
 import {EditorView} from '@codemirror/view';
 import CodeMirror from '@uiw/react-codemirror';
@@ -24,8 +24,7 @@ export const TEXT_MAX_BYTES = 64 * 1024 * 1024;
 /**
  * 텍스트·소스코드 뷰어.
  *
- * 코드 에디터 앱과 같은 언어 표(`lib/code-languages.ts`)를 쓴다 — 같은 파일이
- * 한쪽에서는 강조되고 다른 쪽에서는 plaintext 로 표시되는 일이 없어야 한다.
+ * 언어는 확장자로 정하고(`lib/code-languages.ts`), 그 언어 모듈은 파일을 열 때 받는다.
  */
 export default function TextPane({source, ctx, toolbarSlot}: ViewerPaneProps) {
   const {t} = useViewersI18n();
@@ -36,16 +35,33 @@ export default function TextPane({source, ctx, toolbarSlot}: ViewerPaneProps) {
     useSourceText(source, {initialBytes: TEXT_INITIAL_BYTES, maxBytes: TEXT_MAX_BYTES});
 
   const language = useMemo(() => languageById(languageForName(ctx.name)), [ctx.name]);
+  // 언어 모듈은 그 언어의 파일을 열 때 받는다. 받는 동안은 강조 없이 글을 보인다.
+  const [highlight, setHighlight] = useState<{id: string; ext: Extension} | null>(null);
+  useEffect(() => {
+    const {id, load} = language;
+    if (!load) return;
+    let live = true;
+    load().then(
+      ext => live && setHighlight({id, ext}),
+      // 조각을 받지 못하면(망 끊김) 강조 없이 둔다. 글은 이미 보인다.
+      () => {}
+    );
+    return () => {
+      live = false;
+    };
+  }, [language]);
+  const languageExt = highlight?.id === language.id ? highlight.ext : null;
+
   const extensions = useMemo<Extension[]>(() => {
     const list: Extension[] = [EditorView.editable.of(false)];
-    if (language.extension) {
-      list.push(language.extension());
+    if (languageExt) {
+      list.push(languageExt);
     }
     if (wrap) {
       list.push(EditorView.lineWrapping);
     }
     return list;
-  }, [language, wrap]);
+  }, [languageExt, wrap]);
 
   if (loading || error) {
     return <PaneStatus loading={loading} error={error} />;

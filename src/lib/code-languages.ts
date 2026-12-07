@@ -1,20 +1,9 @@
 /**
- * 코드 강조 언어 레지스트리 — 코드 에디터 앱과 파일 브라우저의 텍스트 뷰어가
- * 같은 표를 쓴다.
+ * 코드 강조 언어 표 — 확장자로 언어를 정하고 그 CodeMirror 언어 모듈을 부를 때 받는다.
  *
- * 확장자 판정이 두 벌이면 같은 파일이 한쪽에서는 강조되고 다른 쪽에서는
- * plaintext 로 표시된다. CodeMirror 언어 모듈은 무겁기 때문에 팩토리로만 두고
- * 실제 로딩은 쓰는 쪽에서 한다.
+ * 언어 모듈은 무겁다(여덟 개를 묶으면 텍스트 뷰어 조각이 300 kB 넘게 커진다). 그래서 언어마다 동적
+ * `import()` 로 두고, 그 언어의 파일을 열 때만 받는다.
  */
-
-import {css} from '@codemirror/lang-css';
-import {html} from '@codemirror/lang-html';
-import {javascript} from '@codemirror/lang-javascript';
-import {json} from '@codemirror/lang-json';
-import {markdown} from '@codemirror/lang-markdown';
-import {python} from '@codemirror/lang-python';
-import {sql} from '@codemirror/lang-sql';
-import {yaml} from '@codemirror/lang-yaml';
 
 import {getExtension} from '@/lib/viewers/registry';
 
@@ -33,71 +22,30 @@ export type LanguageId =
 
 export interface LanguageDef {
   id: LanguageId;
-  /** CodeMirror 언어 확장 팩토리. plaintext 는 강조가 없어 생략한다. */
-  extension?: () => Extension;
-  /** 내려받기 파일 확장자. */
-  ext: string;
-  /** 예제 코드(에디터 앱의 시작 문서). */
-  sample: string;
+  /** CodeMirror 언어 확장을 받아 만든다. plaintext 는 강조가 없어 생략한다. */
+  load?: () => Promise<Extension>;
 }
 
-/** 지원 언어 레지스트리(선택 순서 = 표시 순서). */
+/** 지원 언어 표. */
 export const LANGUAGES: readonly LanguageDef[] = [
-  {id: 'plaintext', ext: 'txt', sample: ''},
+  {id: 'plaintext'},
   {
     id: 'javascript',
-    extension: () => javascript({jsx: true, typescript: true}),
-    ext: 'js',
-    sample:
-      'function greet(name) {\n  return `Hello, ${name}!`;\n}\n\nconsole.log(greet("CVP"));\n',
+    load: () =>
+      import('@codemirror/lang-javascript').then(m =>
+        m.javascript({jsx: true, typescript: true})
+      ),
   },
-  {
-    id: 'json',
-    extension: () => json(),
-    ext: 'json',
-    sample:
-      '{\n  "name": "cvp",\n  "version": "1.0.0",\n  "features": ["vision", "ml"]\n}\n',
-  },
-  {
-    id: 'python',
-    extension: () => python(),
-    ext: 'py',
-    sample:
-      'def greet(name: str) -> str:\n    return f"Hello, {name}!"\n\n\nprint(greet("CVP"))\n',
-  },
-  {
-    id: 'html',
-    extension: () => html(),
-    ext: 'html',
-    sample:
-      '<!doctype html>\n<html>\n  <body>\n    <h1>Hello, CVP!</h1>\n  </body>\n</html>\n',
-  },
-  {
-    id: 'css',
-    extension: () => css(),
-    ext: 'css',
-    sample:
-      '.button {\n  color: white;\n  background: #2563eb;\n  border-radius: 0.5rem;\n}\n',
-  },
+  {id: 'json', load: () => import('@codemirror/lang-json').then(m => m.json())},
+  {id: 'python', load: () => import('@codemirror/lang-python').then(m => m.python())},
+  {id: 'html', load: () => import('@codemirror/lang-html').then(m => m.html())},
+  {id: 'css', load: () => import('@codemirror/lang-css').then(m => m.css())},
   {
     id: 'markdown',
-    extension: () => markdown(),
-    ext: 'md',
-    sample: '# Hello, CVP\n\n- Vision\n- Machine Learning\n\n**Bold** and _italic_.\n',
+    load: () => import('@codemirror/lang-markdown').then(m => m.markdown()),
   },
-  {
-    id: 'sql',
-    extension: () => sql(),
-    ext: 'sql',
-    sample:
-      'SELECT id, name\nFROM projects\nWHERE active = true\nORDER BY created_at DESC;\n',
-  },
-  {
-    id: 'yaml',
-    extension: () => yaml(),
-    ext: 'yaml',
-    sample: 'name: cvp\nfeatures:\n  - vision\n  - ml\n',
-  },
+  {id: 'sql', load: () => import('@codemirror/lang-sql').then(m => m.sql())},
+  {id: 'yaml', load: () => import('@codemirror/lang-yaml').then(m => m.yaml())},
 ];
 
 /** 파일 확장자 → 에디터 언어. 미지정은 plaintext. */

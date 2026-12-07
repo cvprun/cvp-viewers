@@ -1,11 +1,13 @@
 import {useEffect, useState} from 'react';
 
-import {filesFromDataTransfer, hasFiles} from '~/chrome/files';
+import {filesFromDataTransfer, hasFiles, type DroppedFile} from '~/chrome/files';
 
 /**
  * 창 어디에 놓아도 파일을 받는다. 파일을 끌고 있는 동안 `dragging` 이 참이다. 대화상자 위에 놓은 것도 받는다.
  */
-export function useFileDrop(onFiles: (files: File[]) => void): {dragging: boolean} {
+export function useFileDrop(onFiles: (files: DroppedFile[]) => void): {
+  dragging: boolean;
+} {
   const [dragging, setDragging] = useState(false);
   useEffect(() => {
     let depth = 0;
@@ -30,9 +32,8 @@ export function useFileDrop(onFiles: (files: File[]) => void): {dragging: boolea
       event.preventDefault();
       depth = 0;
       setDragging(false);
-      void filesFromDataTransfer(event.dataTransfer).then(files => {
-        if (files.length > 0) onFiles(files);
-      });
+      // 빈 폴더만 놓았어도 부른다 — 받는 쪽이 "파일이 없다" 고 알린다.
+      void filesFromDataTransfer(event.dataTransfer).then(onFiles);
     };
     window.addEventListener('dragenter', onDragEnter);
     window.addEventListener('dragover', onDragOver);

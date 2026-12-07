@@ -30,5 +30,40 @@
     "title": "Clear everything?",
     "description": "Removes every dropped file from the list. Your original files stay as they are.",
     "confirm": "Clear all"
+  },
+  "browser": {
+    "root": "Dropped files",
+    "path": "Path",
+    "up": "Up",
+    "name": "Name",
+    "size": "Size",
+    "kind": "Kind",
+    "folder": "Folder",
+    "archive": "Archive",
+    "emptyFolder": "This folder is empty.",
+    "archiveLoading": "Reading the archive index.",
+    "archiveError": {
+      "tooLarge": "The archive is too large to expand in memory.",
+      "format": "The archive cannot be read. It is damaged or in an unsupported format.",
+      "other": "The archive could not be opened."
+    },
+    "defaultSet": "{{pattern}} now opens with this viewer.",
+    "downloadFailed": "Download failed: {{reason}}"
+  },
+  "intake": {
+    "nothing": "The drop contained no files.",
+    "replaced_one": "Replaced {{count}} file at the same path.",
+    "replaced_other": "Replaced {{count}} files at the same path."
+  },
+  "cvpJson": {
+    "label": "CVP manifest",
+    "title": "CVP manifest",
+    "version": "Format version {{version}}",
+    "samples": "Samples",
+    "annotations": "Annotations",
+    "classes": "Classes",
+    "class": "Class",
+    "geometry": "Geometry",
+    "notManifest": "Not a CVP manifest (no annotations array)."
   }
 }

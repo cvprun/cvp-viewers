@@ -76,6 +76,10 @@ files 의 경로는 `src/react-app/` 아래다. 옮기며 상대 경로 가져�
 
 ### 무거운 pane
 
+- `lib/code-languages.ts` · `TextPane`: CodeMirror 언어 여덟 개를 정적으로 가져오던 것을 언어마다 동적 `import()` 로
+  바꿨다(`LanguageDef.extension` → `load`). files 의 주석은 "쓰는 쪽에서 로딩한다" 였지만 실제로는 모두 묶여 텍스트
+  뷰어 조각이 약 700 kB 였다(데모 빌드의 조각 크기 경고). 이제 약 100 kB 이고 그 언어의 파일을 열 때 언어를 받는다.
+  받는 동안은 강조 없이 글을 보인다. 코드 편집기 앱의 몫인 `ext` · `sample` 은 뺐다
 - `PdfPane`: 워커 주소를 `new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url)` 대신
   `import('pdfjs-dist/build/pdf.worker.min.mjs?url')` 로 얻는다. 앞의 것은 라이브러리 빌드가 워커를 `data:` 주소로
   박아 넣는다(조각이 1 MB 넘게 커지고, CSP `worker-src 'self' blob:` 가 막는다). 뒤의 것은 `occt-import-js` 의 wasm
