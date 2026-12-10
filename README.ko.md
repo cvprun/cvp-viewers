@@ -93,7 +93,7 @@ host 의 CSP 에 `worker-src 'self'` · `'wasm-unsafe-eval'`, STEP · IGES 에�
 
 ## 게시
 
-`package.json` 의 `version` 과 같은 `v*` 태그를 밀면 `.github/workflows/publish.yml` 이 모두 점검하고 Trusted
+`package.json` 의 `version` 과 같은 태그(`0.1.0` 처럼 `v` 없이)를 밀면 `.github/workflows/publish.yml` 이 모두 점검하고 Trusted
 Publishing 으로 npm 에 낸다. [게시](docs/guides/publishing.md) 를 본다.
 
 ## 라이선스
