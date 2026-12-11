@@ -1,6 +1,6 @@
 {
   "name": "@cvprun/viewers",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Read-only file viewers for React (image, video, audio, text, JSON, CSV, Parquet, PDF, font, hex, point cloud, 3D model) with archive reading, and a server-less demo app.",
   "license": "MIT",
   "author": "cvprun",
