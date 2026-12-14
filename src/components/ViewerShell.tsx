@@ -540,6 +540,15 @@ export default function ViewerShell({
           이 정하게 두어야 좌우가 대칭이 된다.
         */
         className={`fixed inset-2 flex w-auto max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden p-0 md:inset-4 ${className ?? ''}`}
+        /*
+          열릴 때 포커스를 대화상자 자신에 둔다. Radix 의 기본은 첫 버튼인데, 헤더의 버튼은 툴팁(`Hint`)을
+          달고 있어 포커스만 받아도 툴팁이 나타난다. 툴팁은 대화상자 위의 층이라 첫 `Escape` 를 가져가고,
+          뷰어는 두 번째 `Escape` 에야 닫힌다.
+        */
+        onOpenAutoFocus={event => {
+          event.preventDefault();
+          (event.currentTarget as HTMLElement).focus();
+        }}
       >
         {/*
           상·하단 바는 늘 켜 둔다. 무입력 3초 뒤 걷던 시절이 있었으나, 걷힌 자리가

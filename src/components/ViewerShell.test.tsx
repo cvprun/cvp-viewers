@@ -362,3 +362,24 @@ describe('ViewerShell sibling navigation', () => {
     ).not.toBeInTheDocument();
   });
 });
+
+// 헤더의 버튼은 포커스만 받아도 툴팁을 연다. 열릴 때 포커스가 첫 버튼에 가면 뷰어가 열리자마자 툴팁이 나타나고,
+// 툴팁도 층이라 첫 Escape 를 가져간다.
+describe('ViewerShell focus on open', () => {
+  it('focuses the dialog itself so the first Escape closes the viewer', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    open(makeFakeSource({name: 'notes.txt', text: 'hello'}), {
+      onOpenChange,
+      onDownload: vi.fn(),
+    });
+    await screen.findByText('hello');
+
+    expect(screen.getByRole('dialog')).toHaveFocus();
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+});

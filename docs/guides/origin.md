@@ -62,6 +62,9 @@ files 의 경로는 `src/react-app/` 아래다. 옮기며 상대 경로 가져�
   길을 탄다. `viewer-components.ts` 의 `hasViewerComponent` · `preloadViewer` · `viewerComponent` 가 확장 목록을 받고,
   모듈 캐시를 로더 함수로 찾는다
 - 뷰어 메뉴의 아이콘은 `viewer-icons.ts`(내장 id → `lucide-react` 아이콘, files 레지스트리의 것과 같다)에서 찾는다
+- 열릴 때 포커스를 첫 버튼이 아니라 대화상자에 둔다(`onOpenAutoFocus`). 헤더의 버튼은 포커스만 받아도 툴팁을 열어,
+  원본처럼 두면 뷰어가 열리자마자 첫 버튼의 툴팁이 나타난다. 툴팁은 대화상자 위의 층이라 첫 `Escape` 를 가져가고,
+  뷰어는 두 번째 `Escape` 에 닫힌다
 
 ### 화면 부품
 
