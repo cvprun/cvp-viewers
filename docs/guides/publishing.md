@@ -73,6 +73,26 @@ host 의 CSP 에 아래가 있어야 그 뷰어가 돈다. 데모 앱의 `public
 다른 뷰어는 영향이 없다. occt-import-js 를 embind 의 동적 실행 없이(`-sDYNAMIC_EXECUTION=0`) 다시 빌드하면 없앨 수 있지만 이
 라이브러리는 npm 의 빌드를 그대로 쓴다.
 
+## 의존성
+
+`@radix-ui/*` 는 한꺼번에 올린다(`./npm update` 뒤에 `package.json` 의 `@radix-ui/*` 를 `devDependencies` 의 것까지
+모두 적는다). Radix 는 열린 층(대화상자 · 메뉴 · 팝오버 · 툴팁)과 포커스 가두기를 모듈 전역 목록으로 세고, 패키지마다
+내부 패키지(`react-dismissable-layer` · `react-focus-scope` · `react-focus-guards`)를 정확한 버전으로 가리킨다. 일부만
+올리면 올린 쪽과 남은 쪽이 서로 다른 내부 버전을 요구해 npm 이 사본을 패키지마다 따로 설치하고, 목록이 사본 수만큼
+갈린다. 그러면 뷰어 대화상자와 그 안의 층이 서로를 보지 못해 아래처럼 어긋난다.
+
+- 뷰어 메뉴나 Parquet 의 "파일 정보" 팝오버에서 누른 `Escape` 가 뷰어까지 닫는다. 사본마다 자기가 맨 위 층이라고
+  본다
+- 뷰어 메뉴를 키보드로 열어도 포커스가 메뉴로 가지 않아 화살표 키로 항목을 고를 수 없다. 뷰어의 포커스 가두기가
+  메뉴를 모르고 포커스를 되가져온다
+
+`src/dependencies.test.ts` 가 잠금 파일에서 `@radix-ui/*` 가 패키지마다 한 벌인지 본다. 증상은
+`src/components/ViewerShell.test.tsx` 의 "ViewerShell layers" 와 E2E(`e2e-tests/viewers.spec.ts` 의 15 · 16)가 본다.
+
+소비자의 설치 트리도 같다. `@radix-ui/*` 는 의존(`dependencies`)이라 따로 설치하지 않아도 되지만, 앱도 Radix 를 쓰면
+내부 패키지가 한 벌인지 본다(`npm ls @radix-ui/react-dismissable-layer`). 여러 벌이면 위 증상이 앱에서 난다. 앱의
+`@radix-ui/*` 를 한꺼번에 올려 맞춘다.
+
 ## 게시
 
 1. `package.json` 의 `version` 을 올리고 커밋한다

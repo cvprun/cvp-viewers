@@ -383,3 +383,30 @@ describe('ViewerShell focus on open', () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 });
+
+// 뷰어 메뉴는 뷰어 대화상자 위의 층이다. Radix 가 두 층을 한 목록으로 세어야 Escape 가 맨 위 층만 닫는다
+// (src/dependencies.test.ts).
+describe('ViewerShell layers', () => {
+  it('closes only the viewer menu on the first Escape', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    open(
+      makeFakeSource({name: 'icon.svg', text: '<svg></svg>', objectUrl: 'blob:svg'}),
+      {
+        onOpenChange,
+      }
+    );
+    await screen.findByAltText('icon.svg');
+    await user.click(screen.getByRole('button', {name: /filePreview.kindImage/}));
+    await screen.findByRole('menu');
+
+    await user.keyboard('{Escape}');
+
+    expect(onOpenChange).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+
+    await user.keyboard('{Escape}');
+
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+});

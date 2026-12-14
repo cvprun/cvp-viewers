@@ -289,3 +289,45 @@ test('14. loads a sample set into its folder', async ({page}) => {
     'readme.md',
   ]);
 });
+
+test('15. closes only the viewer menu on Escape and picks an item by keyboard', async ({
+  page,
+}) => {
+  await start(page, ['README']);
+  await open(page, 'README');
+
+  // 메뉴는 뷰어 대화상자 위의 층이다. Escape 는 맨 위 층만 닫는다(src/dependencies.test.ts).
+  await viewerMenu(page, '텍스트 뷰어').click();
+  await expect(page.getByRole('menu')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu')).toBeHidden();
+  await expect(dialog(page)).toHaveAttribute('data-state', 'open');
+
+  // 메뉴가 열리면 포커스가 메뉴로 옮겨 가고, 뷰어의 포커스 가두기가 되가져오지 않는다.
+  await viewerMenu(page, '텍스트 뷰어').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('menuitem', {name: '텍스트 뷰어'})).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('menuitem', {name: '헥스 뷰어'})).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(viewerMenu(page, '헥스 뷰어')).toBeVisible();
+  await expect(dialog(page).getByText('00000000')).toBeVisible();
+});
+
+test('16. closes only the info popover on Escape inside the viewer', async ({page}) => {
+  await start(page, ['rows.parquet']);
+  await open(page, 'rows.parquet');
+  // 팝오버도 `dialog` 역할이라 뷰어는 이름으로 찾는다.
+  const viewer = page.getByRole('dialog', {name: 'rows.parquet'});
+  await expect(viewer.getByText('row 0', {exact: true})).toBeVisible();
+
+  await viewer.getByRole('button', {name: '파일 정보'}).click();
+  const popover = page.getByText('키-값 메타데이터');
+  await expect(popover).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(popover).toBeHidden();
+  await expect(viewer).toHaveAttribute('data-state', 'open');
+
+  await page.keyboard.press('Escape');
+  await expect(viewer).toBeHidden();
+});
