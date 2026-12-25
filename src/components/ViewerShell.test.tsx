@@ -273,11 +273,17 @@ describe('ViewerShell sibling navigation', () => {
 
   it('toggles the item strip with the keyboard', async () => {
     await openBrowser(1);
-    expect(screen.queryByRole('list', {name: 'items'})).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('list', {name: 'fileBrowser.items'})
+    ).not.toBeInTheDocument();
     fireEvent.keyDown(window, {key: 's'});
-    expect(await screen.findByRole('list', {name: 'items'})).toBeInTheDocument();
+    expect(
+      await screen.findByRole('list', {name: 'fileBrowser.items'})
+    ).toBeInTheDocument();
     fireEvent.keyDown(window, {key: 's'});
-    expect(screen.queryByRole('list', {name: 'items'})).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('list', {name: 'fileBrowser.items'})
+    ).not.toBeInTheDocument();
   });
 
   it('jumps to the clicked strip entry', async () => {

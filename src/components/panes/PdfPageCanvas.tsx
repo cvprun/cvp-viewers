@@ -2,6 +2,8 @@ import {useEffect, useRef, useState} from 'react';
 
 import type {PDFDocumentProxy} from 'pdfjs-dist';
 
+import {useViewersI18n} from '@/i18n/useViewersI18n';
+
 export interface PdfPageCanvasProps {
   doc: PDFDocumentProxy;
   pageNumber: number;
@@ -25,6 +27,7 @@ export default function PdfPageCanvas({
   active,
   onVisible,
 }: PdfPageCanvasProps) {
+  const {t} = useViewersI18n();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const holderRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{width: number; height: number} | null>(null);
@@ -91,7 +94,12 @@ export default function PdfPageCanvas({
       className="bg-background shadow-sm"
       style={size ? {width: size.width, height: size.height} : undefined}
     >
-      {active && <canvas ref={canvasRef} aria-label={`page ${pageNumber}`} />}
+      {active && (
+        <canvas
+          ref={canvasRef}
+          aria-label={t('fileBrowser.pdf.pageLabel', {page: pageNumber})}
+        />
+      )}
     </div>
   );
 }

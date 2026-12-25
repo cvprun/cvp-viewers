@@ -14,7 +14,8 @@
   "common": {
     "loadError": {
       "title": "불러오지 못했습니다"
-    }
+    },
+    "close": "닫기"
   },
   "fileBrowser": {
     "emptyFile": "빈 파일입니다.",
@@ -25,6 +26,7 @@
       "sample": "다람쥐 헌 쳇바퀴에 타고파 Sphinx of black quartz, judge my vow. 0123456789",
       "size": "크기"
     },
+    "items": "파일 목록",
     "keys": {
       "first": "첫 파일",
       "info": "파일 정보",
@@ -58,6 +60,7 @@
     "pdf": {
       "nextPage": "다음 쪽",
       "page": "쪽 번호",
+      "pageLabel": "{{page}}쪽",
       "prevPage": "이전 쪽"
     },
     "readAll": "전부 읽기",

@@ -14,7 +14,8 @@
   "common": {
     "loadError": {
       "title": "Could not load"
-    }
+    },
+    "close": "Close"
   },
   "fileBrowser": {
     "emptyFile": "This file is empty",
@@ -25,6 +26,7 @@
       "sample": "Sphinx of black quartz, judge my vow. 다람쥐 헌 쳇바퀴에 타고파 0123456789",
       "size": "Size"
     },
+    "items": "Files",
     "keys": {
       "first": "First file",
       "info": "File info",
@@ -58,6 +60,7 @@
     "pdf": {
       "nextPage": "Next page",
       "page": "Page number",
+      "pageLabel": "Page {{page}}",
       "prevPage": "Previous page"
     },
     "readAll": "Read all",

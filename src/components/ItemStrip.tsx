@@ -1,6 +1,7 @@
 import {useEffect, useRef} from 'react';
 
 import FileIcon from '@/components/FileIcon';
+import {useViewersI18n} from '@/i18n/useViewersI18n';
 import type {FileSource} from '@/lib/file-source';
 import {cn} from '@/ui/cn';
 
@@ -26,6 +27,7 @@ export default function ItemStrip({
   onSelect,
   className,
 }: ItemStripProps) {
+  const {t} = useViewersI18n();
   const activeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -35,7 +37,7 @@ export default function ItemStrip({
   return (
     <ul
       className={cn('h-full space-y-1 overflow-y-auto p-2', className)}
-      aria-label="items"
+      aria-label={t('fileBrowser.items')}
     >
       {items.map((source, i) => (
         <li key={source.id}>
